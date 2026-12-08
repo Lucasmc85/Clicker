@@ -1,0 +1,691 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Empire des Pigeons</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bagel+Fat+One&family=Nunito:wght@400;700;800&display=swap">
+<style>
+:root{--bg:#0e1030;--ink:#f3f0ff;--muted:#aaa7d4;--line:rgba(255,255,255,.14);--accent:#5eead4;--warn:#e9b8ff;--iri:#5eead4,#60a5fa,#c084fc,#f472b6;color-scheme:dark;box-sizing:border-box}
+*,*::before,*::after{box-sizing:inherit}
+[hidden]{display:none!important}
+html{scroll-padding-top:70px}
+body{margin:0;min-height:100vh;color:var(--ink);font-family:"Nunito",system-ui,sans-serif;line-height:1.45;background:radial-gradient(900px 520px at 12% -8%,rgba(94,234,212,.22),transparent 60%),radial-gradient(800px 520px at 100% 0,rgba(192,132,252,.26),transparent 55%),radial-gradient(900px 600px at 50% 115%,rgba(244,114,182,.2),transparent 60%),linear-gradient(180deg,#0e1030,#171248 60%,#1b1140) fixed}
+h1,h2,h3,.score,.big{font-family:"Bagel Fat One","Arial Rounded MT Bold","Fredoka",system-ui,sans-serif;font-weight:400;margin:0}
+.top{position:sticky;top:0;z-index:4;display:flex;align-items:center;gap:10px;padding:calc(10px + env(safe-area-inset-top,0px)) 14px 10px;background:rgba(14,16,48,.65);-webkit-backdrop-filter:blur(14px);backdrop-filter:blur(14px);border-bottom:1px solid var(--line)}
+.brand{font-size:1.25rem;margin-right:auto;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.tools{display:flex;align-items:center;gap:6px}
+#burger,#snd,.hb{font:inherit;color:var(--ink);cursor:pointer;border:1px solid var(--line);background:rgba(255,255,255,.06);border-radius:12px;padding:6px 10px}
+#burger{font-size:1.3rem;line-height:1}
+#snd{font-size:1.1rem}
+.hb{font-size:.85rem;font-weight:700}
+.hb span{display:none}
+@media(min-width:760px){.hb span{display:inline}}
+.hb.sure{background:#f472b6;color:#0b1020;border-color:transparent}
+.hb.sure span{display:inline}
+#menu{position:fixed;z-index:9;left:0;top:0;bottom:0;width:270px;max-width:82vw;padding:calc(18px + env(safe-area-inset-top,0px)) 14px 18px;background:linear-gradient(180deg,rgba(26,22,84,.97),rgba(14,16,48,.97));border-right:1px solid var(--line);transform:translateX(-105%);visibility:hidden;transition:transform .25s,visibility 0s .25s;display:flex;flex-direction:column;gap:6px}
+#menu.open{transform:none;visibility:visible;transition:transform .25s;box-shadow:12px 0 40px rgba(0,0,0,.45)}
+#menu h2{font-size:1.2rem;margin:0 0 10px 8px}
+#menu a{display:flex;justify-content:space-between;align-items:center;gap:8px;color:var(--ink);text-decoration:none;font-weight:700;padding:12px 14px;border-radius:14px}
+#menu a:hover{background:rgba(255,255,255,.07)}
+#menu a[aria-current=page]{color:#0b1020;background:linear-gradient(110deg,var(--iri))}
+#menu em{font-style:normal;font-size:.8rem;opacity:.85}
+#scrim{position:fixed;inset:0;z-index:8;background:rgba(0,0,0,.5)}
+main{max-width:1080px;margin:0 auto;padding:22px 16px calc(48px + env(safe-area-inset-bottom,0px))}
+:focus-visible{outline:3px solid var(--accent);outline-offset:3px}
+.play{display:grid;gap:24px;grid-template-columns:1fr}
+@media(min-width:900px){.play{grid-template-columns:1.05fr .95fr;align-items:start}}
+.stage{text-align:center}
+.score{font-size:clamp(3rem,11vw,5.2rem);line-height:1;display:flex;gap:12px;justify-content:center;align-items:baseline;flex-wrap:wrap;margin:0}
+.score span{background:linear-gradient(100deg,var(--iri));-webkit-background-clip:text;background-clip:text;color:transparent}
+.score small{font-family:"Nunito",system-ui,sans-serif;font-size:1.2rem;color:var(--muted)}
+.rate{color:var(--muted);margin:6px 0 0}
+.arena{margin-top:18px;border:1px solid var(--line);border-radius:32px;padding:26px 16px 22px;position:relative;overflow:hidden;background:linear-gradient(160deg,rgba(255,255,255,.1),rgba(255,255,255,.03))}
+.bw{position:relative;display:grid;place-items:center;height:250px}
+.halo{position:absolute;width:250px;height:250px;border-radius:50%;background:conic-gradient(#5eead4,#60a5fa,#c084fc,#f472b6,#fbbf24,#5eead4);filter:blur(30px);opacity:.55;animation:spin 16s linear infinite}
+@keyframes spin{to{transform:rotate(1turn)}}
+#bread{position:relative;font-size:clamp(4.5rem,22vw,6.5rem);line-height:1;width:1.7em;height:1.7em;border-radius:50%;border:2px solid rgba(255,255,255,.35);background:radial-gradient(circle at 30% 25%,rgba(255,255,255,.3),rgba(255,255,255,.05) 60%);cursor:pointer;transition:transform .08s;touch-action:manipulation;user-select:none;-webkit-user-select:none;box-shadow:0 12px 40px rgba(0,0,0,.35)}
+#bread:active{transform:scale(.9) rotate(-8deg)}
+.msg{min-height:3em;margin:14px 0 0;font-weight:700;color:var(--warn)}
+.pop{position:absolute;font-family:"Bagel Fat One",system-ui,sans-serif;font-size:1.3rem;color:var(--accent);text-shadow:0 2px 8px rgba(0,0,0,.5);pointer-events:none;animation:rise .9s ease-out forwards}
+@keyframes rise{from{opacity:1;transform:translateY(0)}to{opacity:0;transform:translateY(-80px)}}
+.cat{position:absolute;left:-60px;font-size:3rem;background:none;border:0;cursor:pointer;animation:run 6s linear forwards;z-index:2}
+@keyframes run{to{left:100%}}
+.shopcol h2{font-size:1.5rem;margin:0 0 12px}
+#shop{display:grid;gap:10px}
+.up{display:grid;grid-template-columns:auto 1fr auto;gap:12px;align-items:center;text-align:left;width:100%;color:var(--ink);font:inherit;cursor:pointer;padding:11px 14px;border-radius:18px;border:1px solid var(--line);background:rgba(255,255,255,.05);transition:transform .12s,box-shadow .12s}
+.up:not(:disabled){border-color:rgba(94,234,212,.55);background:linear-gradient(120deg,rgba(94,234,212,.14),rgba(192,132,252,.12));box-shadow:0 8px 26px rgba(94,234,212,.12)}
+.up:not(:disabled):hover{transform:translateY(-2px)}
+.up:disabled{opacity:.55;cursor:not-allowed}
+.up .ic{font-size:1.9rem}
+.up b{display:block}
+.up small{color:var(--muted)}
+.up .cost{font-weight:800;padding:4px 12px;border-radius:999px;color:#0b1020;background:linear-gradient(110deg,var(--iri));white-space:nowrap}
+.up:disabled .cost{background:rgba(255,255,255,.14);color:var(--muted)}
+.up .n:empty{display:none}
+.up .n{font-weight:800;background:rgba(255,255,255,.14);border-radius:999px;padding:0 10px;margin-left:6px}
+.hero{text-align:center;margin-bottom:26px}
+.hero h1{font-size:clamp(1.8rem,6vw,2.6rem)}
+.big{font-size:clamp(2.6rem,9vw,4rem);margin:6px 0 10px;background:linear-gradient(100deg,var(--iri));-webkit-background-clip:text;background-clip:text;color:transparent}
+.meter{height:12px;max-width:520px;margin:0 auto;border-radius:99px;background:rgba(255,255,255,.1);overflow:hidden}
+.meter i{display:block;height:100%;width:0;background:linear-gradient(90deg,var(--iri));transition:width .6s}
+.ct{margin:0 0 30px}
+.ct h3{display:flex;justify-content:space-between;align-items:baseline;font-size:1.4rem;padding-bottom:8px;border-bottom:3px solid transparent;border-image:linear-gradient(90deg,var(--g),transparent) 1;margin-bottom:12px}
+.ct h3 em{font-family:"Nunito",system-ui,sans-serif;font-style:normal;font-size:.95rem;color:var(--muted)}
+.grid{display:grid;gap:12px;grid-template-columns:repeat(auto-fill,minmax(230px,1fr))}
+.a{border:2px solid var(--line);border-radius:16px;padding:10px 14px 12px;background:rgba(255,255,255,.04);color:var(--muted)}
+.a b,.a small,.a em{display:block}
+.a b{color:var(--ink)}
+.a em{font-style:normal;font-size:.8rem;margin-top:4px}
+.a i{display:block;height:6px;margin-top:8px;border-radius:9px;background:rgba(255,255,255,.1);position:relative;overflow:hidden}
+.a i::after{content:"";position:absolute;inset:0;width:var(--p);background:linear-gradient(90deg,var(--g))}
+.a.on{color:var(--ink);border-color:transparent;background:linear-gradient(#1c1752,#1c1752) padding-box,linear-gradient(135deg,var(--g)) border-box;box-shadow:0 6px 22px rgba(0,0,0,.25)}
+.card{border:1px solid var(--line);border-radius:22px;padding:6px 20px 12px;background:linear-gradient(160deg,rgba(255,255,255,.08),rgba(255,255,255,.02));max-width:820px;margin:0 auto}
+.card h2{margin:14px 0 8px!important}
+.card ul{margin:0;padding-left:20px}
+.card li{margin:6px 0;color:var(--muted)}
+.card li b{color:var(--ink)}
+.era{border:2px solid var(--line);border-radius:18px;padding:10px 16px 12px;background:rgba(255,255,255,.04);margin-bottom:10px;max-width:820px;margin-left:auto;margin-right:auto}
+.era.done{border-color:rgba(94,234,212,.65)}
+.era.next{border-color:#fbbf24;box-shadow:0 0 26px rgba(251,191,36,.22)}
+.era h3{font-size:1.15rem}
+.era .req{margin:2px 0 6px;color:var(--muted)}
+.era ul{margin:0;padding-left:20px}
+.cta{margin-top:14px;font:inherit;font-weight:800;color:#0b1020;border:0;border-radius:16px;padding:12px 22px;cursor:pointer;background:linear-gradient(110deg,var(--iri))}
+.cta:disabled{opacity:.45;cursor:not-allowed}
+.sub2{max-width:640px;margin:8px auto 0;color:var(--muted)}
+.view h2{font-size:1.4rem;margin:28px 0 12px}
+#tiers,#perks{display:grid;gap:10px;grid-template-columns:repeat(auto-fill,minmax(300px,1fr))}
+.gold{filter:drop-shadow(0 0 14px #fbbf24);animation-duration:8s}
+#toast{position:fixed;left:50%;bottom:calc(16px + env(safe-area-inset-bottom,0px));transform:translate(-50%,20px);background:var(--ink);color:var(--bg);padding:10px 16px;border-radius:999px;font-weight:700;opacity:0;pointer-events:none;transition:opacity .2s,transform .2s;max-width:90vw;text-align:center;z-index:7}
+#toast.show{opacity:1;transform:translate(-50%,0)}
+#achpop{position:fixed;left:50%;top:calc(70px + env(safe-area-inset-top,0px));transform:translate(-50%,-140%);background:var(--ink);color:var(--bg);border:3px solid var(--accent);padding:12px 20px;border-radius:18px;font-weight:700;text-align:center;max-width:92vw;box-shadow:0 8px 30px rgba(0,0,0,.4);opacity:0;pointer-events:none;transition:transform .35s,opacity .35s;z-index:8}
+#achpop.show{opacity:1;transform:translate(-50%,0)}
+#achpop b{display:block;font-size:1.05rem}
+#achpop small{display:block;font-weight:400;opacity:.85}
+@media(prefers-reduced-motion:reduce){.halo{animation:none}.pop{animation:none;opacity:0}#bread,.up{transition:none}.cat{animation:none;left:40%}#toast,#achpop,.meter i,#menu{transition:none}}
+</style>
+</head>
+<body>
+<header class="top">
+  <button id="burger" aria-label="Ouvrir le menu" aria-expanded="false" aria-controls="menu">☰</button>
+  <h1 class="brand">🕊️ Empire des Pigeons</h1>
+  <div class="tools">
+    <button class="hb" id="export" title="Sauvegarder dans un fichier">💾<span> Sauvegarder</span></button>
+    <button class="hb" id="import" title="Charger une sauvegarde">📂<span> Charger</span></button>
+    <input type="file" id="file" accept=".json,application/json" hidden>
+    <button class="hb" id="reset" title="Tout recommencer">↺<span> Reset</span></button>
+    <button id="snd" aria-label="Activer ou couper le son">🔊</button>
+  </div>
+</header>
+<aside id="menu" aria-label="Menu principal">
+  <h2>Menu</h2>
+  <a id="tab-clicker" href="#clicker"><span>🥖 Clicker</span></a>
+  <a id="tab-paliers" href="#paliers"><span>⬆️ Améliorations</span><em id="badge-pal"></em></a>
+  <a id="tab-renaissance" href="#renaissance"><span>🪶 Renaissance</span><em id="badge-rena"></em></a>
+  <a id="tab-succes" href="#succes"><span>🏅 Succès</span><em id="navcount">0/0</em></a>
+</aside>
+<div id="scrim" hidden></div>
+<main>
+  <section id="v-clicker" class="play">
+    <div class="stage">
+      <p class="score"><span id="score">0</span><small>miettes</small></p>
+      <p class="rate" id="rate">0 miette par seconde</p>
+      <p class="rate" id="frenzy"></p>
+      <div class="arena" id="arena">
+        <div class="bw"><div class="halo"></div><button id="bread" aria-label="Jeter une baguette">🥖</button></div>
+        <p class="msg" id="msg">Clique sur la baguette. Les pigeons feront le reste.</p>
+        <p class="rate" id="away"></p>
+      </div>
+    </div>
+    <aside class="shopcol">
+      <h2>La boutique des pigeons</h2>
+      <div id="shop"></div>
+      <p class="rate" id="lock-hint"></p>
+    </aside>
+  </section>
+  <section id="v-paliers" class="view" hidden>
+    <div class="hero"><h1>Améliorations</h1><p class="sub2">Possède beaucoup d'un même élément pour débloquer des paliers : chaque palier double sa production (jusqu'à ×16). Les paliers repartent à zéro à chaque renaissance.</p></div>
+    <div id="tiers"></div>
+  </section>
+  <section id="v-renaissance" class="view" hidden>
+    <div class="hero"><h1>Renaissance</h1><p class="big" id="rn-feathers">0 🪶</p><p class="sub2" id="rn-info"></p><p class="sub2" id="rn-gain"></p><button class="cta" id="rebirth" disabled>Renaître</button></div>
+    <div class="card"><h2>Comment ça marche</h2><ul>
+      <li>Quand tu atteins l'objectif de miettes <b>dans une même partie</b>, tu peux <b>renaître</b> : tu repars de zéro et tu gagnes des <b>plumes dorées</b>.</li>
+      <li>Chaque plume donne <b>+3 % de production et de clics</b> pour toujours. Tu peux aussi les dépenser dans des <b>bonus permanents</b> (une plume dépensée compte toujours pour le +3 %).</li>
+      <li>Chaque renaissance ouvre une <b>nouvelle ère</b> : multiplicateur de production, nouveaux objets, nouveaux événements et nouveaux bonus.</li>
+      <li>L'objectif est <b>80 fois plus grand</b> à chaque ère. Plus tu attends avant de renaître, plus tu gagnes de plumes (racine carrée de tes miettes divisées par l'objectif).</li>
+      <li>Tu <b>gardes</b> : succès, plumes, bonus permanents, statistiques. Ce qui <b>repart à zéro</b> : miettes, objets et paliers (sauf avec « Paliers héréditaires »).</li>
+    </ul></div>
+    <h2>Feuille de route des ères</h2>
+    <div id="roadmap"></div>
+    <h2>Bonus permanents (payés en plumes)</h2>
+    <div id="perks"></div>
+  </section>
+  <section id="v-succes" class="view" hidden>
+    <div class="hero"><h1>Tableau des succès</h1><p class="big" id="ach-total">0 / 0</p><div class="meter"><i id="ach-bar"></i></div></div>
+    <div id="ach"></div>
+  </section>
+</main>
+<div id="toast" role="status" aria-live="polite"></div>
+<div id="achpop" role="status" aria-live="polite"></div>
+
+<script>
+const UPS = [
+  {id:'gants', ic:'🧤', name:'Gants de boulanger', desc:'+0,2 miette par clic. Très professionnel.', base:30, click:1},
+  {id:'mamie', ic:'👵', name:'Mamie du banc', desc:'Parle seule, jette du pain sec.', base:15, cps:0.1},
+  {id:'touriste', ic:'🧳', name:'Touriste perdu', desc:'Cherche la Tour Eiffel, nourrit tout le monde.', base:120, cps:0.55},
+  {id:'terrasse', ic:'☕', name:'Terrasse de café', desc:'Les miettes de croissant tombent toutes seules.', base:700, cps:2.1},
+  {id:'greve', ic:'🪧', name:'Boulanger en grève', desc:'Jette tout le stock, par principe.', base:3500, cps:6.6},
+  {id:'statue', ic:'🗿', name:'Statue de la place', desc:'Les pigeons s\u2019y posent. Elle ne dit rien.', base:18000, cps:21},
+  {id:'tour', ic:'🗼', name:'Tour Eiffel', desc:'Un perchoir de 330 mètres. Vue imprenable.', base:100000, cps:71},
+  {id:'influ', ic:'📱', name:'Pigeon influenceur', desc:'Ses abonnés sont tous des pigeons.', base:500000, cps:220},
+  {id:'mairie', ic:'🏛️', name:'Mairie capturée', desc:'Un arrêté interdit de chasser les pigeons. Évidemment.', base:2500000, cps:690},
+  {id:'lune', ic:'🌙', name:'Pigeon sur la Lune', desc:'Visa spatial obtenu. Personne ne sait comment.', base:15000000, cps:2600},
+  {id:'colombier', ic:'🏠', name:'Colombier de quartier', desc:"Un pigeon par fenêtre. Les voisins râlent.", base:80000000, cps:8800, r:1},
+  {id:'trader', ic:'📈', name:'Pigeon trader', desc:"Il achète haut, vend bas, picore la différence.", base:500000000, cps:35500, r:1},
+  {id:'armee', ic:'🎖️', name:'Armée de pigeons', desc:"Au pas de l'oie. Enfin, du pigeon.", base:3000000000, cps:132000, r:2},
+  {id:'satellite', ic:'🛰️', name:'Satellite à miettes', desc:"Livraison orbitale, sans frais de port.", base:20000000000, cps:568000, r:2},
+  {id:'station', ic:'🚀', name:'Station orbitale', desc:"Des pigeons en apesanteur. Ils adorent.", base:150000000000, cps:2700000, r:3},
+  {id:'planete', ic:'🪐', name:'Planète Colombe', desc:"Gravité réglée sur les ailes.", base:1000000000000, cps:11600000, r:3},
+  {id:'galaxie', ic:'🌌', name:'Galaxie plumée', desc:"Cent milliards d'étoiles, autant de perchoirs.", base:8000000000000, cps:60000000, r:4},
+  {id:'multivers', ic:'♾️', name:'Multivers de pigeons', desc:"Dans chaque univers, une baguette et un pigeon.", base:60000000000000, cps:287000000, r:5}
+];
+const MSGS = [
+  [0,'Clique sur la baguette. Les pigeons feront le reste.'],
+  [20,'Un pigeon te regarde. Il a l\u2019air de te juger.'],
+  [100,'Trois pigeons. Ils ont déjà un groupe WhatsApp.'],
+  [500,'Un monsieur en costume t\u2019observe. C\u2019est un pigeon déguisé.'],
+  [2500,'La mairie t\u2019appelle. Tu ne décroches pas.'],
+  [12000,'Les pigeons ont élu un porte-parole. Il roucoule fort.'],
+  [60000,'Les pigeons ont renommé une rue à ton nom. Rue Miette.'],
+  [300000,'Tu as plus de pigeons que Paris n\u2019a de touristes.'],
+  [2000000,'L\u2019Empire est total. Les baguettes tremblent.'],
+  [3e8,'Les pigeons ont ouvert une ambassade. Elle a un balcon.'], [3e9,'Un satellite livre des miettes. Les astronomes sont perplexes.'], [5e10,'Une planète porte ton nom. Elle sent la baguette.'], [1e12,'Les galaxies se plient en deux pour te saluer.']
+];
+const KEY = 'empire-pigeons-v1';
+const fresh = () => ({evts:0, score:0, total:0, clicks:0, chats:0, lost:0, offmax:0, night:0, seen:0, ach:{}, mute:false, owned:{}, tiers:{}, perks:{}, feathers:0, fspent:0, rebirths:0, runStart:0, golds:0});
+let S = fresh();
+const SAVE_VER = 2;
+try { const r = localStorage.getItem(KEY); if (r) S = Object.assign(S, JSON.parse(r)); else S.ver = SAVE_VER; } catch(e) {}
+function migrate() {
+  if ((S.ver || 1) >= SAVE_VER) return false;
+  try { localStorage.setItem(KEY + '-ancienne', JSON.stringify(S)); } catch (e) {}
+  S.score = 0; S.total = 0; S.owned = {}; S.tiers = {}; S.runStart = 0; S.t = 0; S.ver = SAVE_VER;
+  return true;
+}
+const migrated = migrate();
+
+const fmt = n => n < 1000 ? (Math.round(n*10)/10).toLocaleString('fr-FR') : Intl.NumberFormat('fr-FR',{notation:'compact',maximumFractionDigits:2}).format(n);
+const cost = u => Math.ceil(u.base * Math.pow(1.15, S.owned[u.id] || 0) * (Date.now() < saleEnd ? 0.8 : 1));
+let frenzyEnd = 0, saleEnd = 0, clickEnd = 0;
+const ERA_P = [1, 1.25, 1.5, 2, 3, 4, 6], ERA_C = [1, 1, 2, 2, 4, 4, 8];
+const era = () => Math.min(S.rebirths, 6);
+const plume = () => 1 + 0.03 * S.feathers;
+const mult = () => plume() * ERA_P[era()] * (S.perks.p_x2 ? 2 : 1);
+const tp = id => Math.pow(2, S.tiers[id] || 0);
+const clickPower = () => ((1 + 0.2 * (S.owned.gants || 0) * tp('gants')) * plume() * ERA_C[era()] + cps() * 0.01) * (S.perks.p_click ? 2 : 1) * (Date.now() < clickEnd ? 10 : 1);
+const cps = () => UPS.reduce((t, u) => t + (u.cps || 0) * (S.owned[u.id] || 0) * tp(u.id), 0) * mult() * (Date.now() < frenzyEnd ? 5 : 1);
+
+const $ = id => document.getElementById(id);
+const shop = $('shop');
+UPS.forEach(u => {
+  const b = document.createElement('button');
+  b.className = 'up'; b.id = 'up-' + u.id;
+  b.innerHTML = '<span class="ic">'+u.ic+'</span><span><b>'+u.name+'<span class="n"></span></b><small>'+u.desc+'</small></span><span class="cost"></span>';
+  b.addEventListener('click', () => {
+    const c = cost(u);
+    if (S.score >= c) { S.score -= c; S.owned[u.id] = (S.owned[u.id] || 0) + 1; blip(300, .1, 'square', .04); render(); save(); }
+  });
+  shop.appendChild(b);
+});
+
+function render() {
+  $('score').textContent = S.score < 1e6 ? Math.floor(S.score).toLocaleString('fr-FR') : fmt(S.score);
+  const r = cps();
+  $('rate').textContent = fmt(r) + (r >= 2 ? ' miettes par seconde' : ' miette par seconde') + ' · ' + fmt(clickPower()) + ' par clic';
+  UPS.forEach(u => {
+    const b = $('up-' + u.id), c = cost(u), n = S.owned[u.id] || 0;
+    b.hidden = (u.r || 0) > S.rebirths;
+    b.disabled = S.score < c;
+    b.querySelector('.cost').textContent = fmt(c);
+    b.querySelector('.n').textContent = n ? '×' + n : '';
+  });
+  let m = MSGS[0][1];
+  MSGS.forEach(x => { if (S.total >= x[0]) m = x[1]; });
+  $('msg').textContent = m;
+  updExtra();
+  checkAch();
+}
+
+const FIRST = {gants:"Doigts de fée", mamie:"Mamie de compagnie", touriste:"Bienvenue à Paris", terrasse:"Un café, des miettes", greve:"Pas de pain, pas de paix", statue:"Immobile et fière", tour:"Perchés", influ:"Ça buzz", mairie:"Élu à vie", lune:"Un petit pas pour pigeon", colombier:"Gentrification aviaire", trader:"Le Loup de Wall Street", armee:"Garde à vous", satellite:"Allô, ici la Terre", station:"Apesanteur plumée", planete:"Terraformeur", galaxie:"Voie lactée au lait", multivers:"Partout à la fois"};
+const own = id => () => S.owned[id] || 0;
+const nb = () => UPS.reduce((t, u) => t + (S.owned[u.id] || 0), 0);
+const CATS = [
+  {id:'clic', ic:'🥖', n:'Clics', c:'#fbbf24,#f97316'},
+  {id:'miette', ic:'🪙', n:'Miettes', c:'#6ee7b7,#14b8a6'},
+  {id:'prod', ic:'⚙️', n:'Production', c:'#7dd3fc,#6366f1'},
+  {id:'shop', ic:'🏪', n:'Boutique', c:'#f9a8d4,#a855f7'},
+  {id:'chat', ic:'🐈', n:'Chats', c:'#fde68a,#fb7185'},
+  {id:'upg', ic:'⬆️', n:'Paliers', c:'#a7f3d0,#22c55e'},
+  {id:'rena', ic:'🪶', n:'Renaissance', c:'#fde68a,#f59e0b'},
+  {id:'event', ic:'✨', n:'Événements', c:'#fef08a,#eab308'},
+  {id:'secret', ic:'🕵️', n:'Secrets', c:'#c4b5fd,#7c3aed'}
+];
+const A = (cat, id, n, d, f, goal) => ({cat, id, n, d, f, goal});
+const clk = () => S.clicks, tot = () => S.total;
+const tiersN = () => Object.values(S.tiers).reduce((a, b) => a + b, 0);
+const ACH = [
+  A('clic','a1',"Première miette","Un clic, un pigeon. C'est le début.",clk,1),
+  A('clic','a2',"Crampe à l'index","100 clics. Pense à t'étirer.",clk,100),
+  A('clic','c3',"Index d'acier","500 clics. Ton doigt a pris du muscle.",clk,500),
+  A('clic','c4',"Mitraillette à miettes","2 000 clics. Le pain tremble.",clk,2000),
+  A('clic','c5',"Tendinite honorable","10 000 clics. Un médecin t'attend.",clk,10000),
+  A('clic','c6',"Doigt légendaire","50 000 clics. Les pigeons t'élèvent un autel.",clk,50000),
+  A('clic','c7',"Poignet de fer","200 000 clics. Respect.",clk,200000),
+  A('clic','c8',"Un million de clics","Ta souris a demandé un congé.",clk,1e6),
+  A('miette','m1',"Premier festin","1 000 miettes récoltées.",tot,1e3),
+  A('miette','m2',"Ça se remplit","10 000 miettes.",tot,1e4),
+  A('miette','a6',"Rue Miette","60 000 miettes : une rue porte ton nom.",tot,6e4),
+  A('miette','a9',"Million de miettes","Les pigeons ne se souviennent plus de leur maigreur.",tot,1e6),
+  A('miette','m5',"Boulangerie nationale","10 millions de miettes.",tot,1e7),
+  A('miette','m6',"Pain pour tous","100 millions. La France entière a du pain.",tot,1e8),
+  A('miette','m7',"Milliardaire en mie","1 milliard de miettes. Le CAC 40 appelle.",tot,1e9),
+  A('miette','m8',"Mille milliards","Un billion de miettes. Les pigeons n'y croient pas.",tot,1e12),
+  A('miette','m9',"Quadrillionnaire","1 000 000 milliards de miettes.",tot,1e15),
+  A('miette','m10',"Plus que de grains de sable","1 milliard de milliards de miettes.",tot,1e18),
+  A('prod','p1',"Ça tourne tout seul","1 miette par seconde.",cps,1),
+  A('prod','p2',"Petite entreprise","100 miettes par seconde.",cps,100),
+  A('prod','p3',"Usine à croissants","1 000 miettes par seconde.",cps,1e3),
+  A('prod','p4',"Multinationale","10 000 miettes par seconde.",cps,1e4),
+  A('prod','p5',"Empire aviaire","100 000 miettes par seconde.",cps,1e5),
+  A('prod','p6',"Au-delà des nuages","1 million de miettes par seconde.",cps,1e6),
+  A('prod','p7',"Hyperproduction","100 millions de miettes par seconde.",cps,1e8),
+  A('prod','p8',"Vitesse lumière","10 milliards de miettes par seconde.",cps,1e10),
+  A('prod','p9',"Au bout de l'univers","1 000 milliards de miettes par seconde.",cps,1e12),
+  ...UPS.map(u => A('shop', {mamie:'a3', tour:'a7'}[u.id] || 'f_' + u.id, FIRST[u.id], u.desc, own(u.id), 1)),
+  ...UPS.map(u => A('shop', 't_' + u.id, u.name + " ×10", "10 exemplaires. Les pigeons commencent à s'inquiéter.", own(u.id), 10)),
+  A('shop','a4',"Syndicat des boulangers","3 boulangers en grève. Plus de pain nulle part.",own('greve'),3),
+  A('shop','a8',"Collectionneur","25 améliorations achetées.",nb,25),
+  A('shop','s3',"Gros panier","50 améliorations achetées.",nb,50),
+  A('shop','s4',"Chaîne de magasins","100 améliorations achetées.",nb,100),
+  A('chat','a5',"Chat repoussé","Un chat a fui. Les pigeons te vénèrent.",() => S.chats,1),
+  A('chat','h2',"Dompteur de chats","5 chats repoussés.",() => S.chats,5),
+  A('chat','h3',"Terreur des gouttières","20 chats repoussés.",() => S.chats,20),
+  A('chat','h4',"Chat affamé","Un chat a mangé tes miettes. Il avait faim.",() => S.lost,1),
+  A('chat','h5',"Chat gourmand","10 chats ont festoyé à tes frais.",() => S.lost,10),
+  A('upg','u1',"Premier palier","Acheter un palier d'amélioration.",tiersN,1),
+  A('upg','u2',"Optimisateur","10 paliers achetés.",tiersN,10),
+  A('upg','u3',"Chef de projet","25 paliers achetés.",tiersN,25),
+  A('upg','u4',"Tout au maximum","Les 40 paliers dans une même partie.",tiersN,40),
+  A('rena','r1',"Renaissance","Renaître une première fois.",() => S.rebirths,1),
+  A('rena','r2',"Cycle de vie","3 renaissances.",() => S.rebirths,3),
+  A('rena','r3',"Phénix en pantoufles","10 renaissances.",() => S.rebirths,10),
+  A('rena','r4',"Plumage doré","10 plumes dorées gagnées.",() => S.feathers,10),
+  A('rena','r5',"Roi des plumes","50 plumes dorées gagnées.",() => S.feathers,50),
+  A('rena','r6',"Bon investissement","Acheter un bonus permanent.",() => Object.keys(S.perks).length,1),
+  A('event','g1',"Doré à point","Attraper un pigeon doré.",() => S.golds,1),
+  A('event','g2',"Chasseur d'or","10 pigeons dorés attrapés.",() => S.golds,10),
+  A('event','g3',"Midas","25 pigeons dorés attrapés.",() => S.golds,25),
+  A('rena','r7',"Conquérant","Atteindre la renaissance 4.",() => S.rebirths,4),
+  A('rena','r8',"Multivers","Atteindre la renaissance 6.",() => S.rebirths,6),
+  A('event','e1',"Touriste, mon ami","Attraper un événement de renaissance.",() => S.evts,1),
+  A('event','e2',"Réseau d'événements","10 événements attrapés.",() => S.evts,10),
+  A('event','e3',"Comète mondaine","40 événements attrapés.",() => S.evts,40),
+  A('secret','z2',"Noctambule","Cliquer entre minuit et 5 h du matin.",() => S.night ? 1 : 0,1),
+  A('secret','z3',"Silence radio","Couper le son. Les pigeons roucoulent déjà assez.",() => S.mute ? 1 : 0,1),
+  A('secret','z4',"Retrouvailles","Revenir après plus d'une heure d'absence.",() => (S.offmax || 0) >= 3600 ? 1 : 0,1),
+  A('secret','z5',"Curieux","Visiter la page des succès.",() => S.seen ? 1 : 0,1),
+  A('secret','z1',"Pigeon d'honneur","Tous les autres succès débloqués. Respect.",() => ACH.filter(x => x.id !== 'z1').every(x => S.ach[x.id]) ? 1 : 0,1)
+];
+function renderAch() {
+  const got = ACH.filter(a => S.ach[a.id]).length;
+  $('ach-total').textContent = got + ' / ' + ACH.length;
+  $('ach-bar').style.width = (100 * got / ACH.length) + '%';
+  $('navcount').textContent = got + '/' + ACH.length;
+  $('ach').innerHTML = CATS.map(c => {
+    const l = ACH.filter(a => a.cat === c.id), n = l.filter(a => S.ach[a.id]).length;
+    return '<section class="ct" style="--g:' + c.c + '"><h3><span>' + c.ic + ' ' + c.n + '</span><em>' + n + ' / ' + l.length + '</em></h3><div class="grid">' + l.map(a => {
+      if (S.ach[a.id]) return '<div class="a on"><b>🏅 ' + a.n + '</b><small>' + a.d + '</small></div>';
+      if (c.id === 'secret') return '<div class="a"><b>🔒 ???</b><small>Succès secret</small></div>';
+      const cur = Math.min(a.f(), a.goal);
+      return '<div class="a"><b>🔒 ' + a.n + '</b><small>' + a.d + '</small><i style="--p:' + (100 * cur / a.goal) + '%"></i><em>' + fmt(cur) + ' / ' + fmt(a.goal) + '</em></div>';
+    }).join('') + '</div></section>';
+  }).join('');
+}
+function checkAch() {
+  let nw = false;
+  ACH.forEach(a => { if (!S.ach[a.id] && a.f() >= a.goal) { S.ach[a.id] = true; nw = true; popAch(a); chime(); } });
+  if (nw) { renderAch(); save(); }
+}
+const VIEWS = ['clicker', 'paliers', 'renaissance', 'succes'];
+let view = 'clicker';
+function openMenu() { $('menu').classList.add('open'); $('scrim').hidden = false; $('burger').setAttribute('aria-expanded', 'true'); }
+function closeMenu() { $('menu').classList.remove('open'); $('scrim').hidden = true; $('burger').setAttribute('aria-expanded', 'false'); }
+$('burger').addEventListener('click', () => $('menu').classList.contains('open') ? closeMenu() : openMenu());
+$('scrim').addEventListener('click', closeMenu);
+addEventListener('keydown', e => { if (e.key === 'Escape') closeMenu(); });
+function showView(v) {
+  view = VIEWS.includes(v) ? v : 'clicker';
+  VIEWS.forEach(x => { $('v-' + x).hidden = x !== view; $('tab-' + x).setAttribute('aria-current', x === view ? 'page' : 'false'); });
+  closeMenu();
+  if (view === 'succes') { S.seen = 1; checkAch(); renderAch(); save(); }
+  render();
+  scrollTo(0, 0);
+}
+const popQ = []; let popBusy = false;
+function popAch(a) { popQ.push(a); if (!popBusy) nextPop(); }
+function nextPop() {
+  const a = popQ.shift();
+  if (!a) { popBusy = false; return; }
+  popBusy = true;
+  const el = $('achpop');
+  el.innerHTML = '<b>🏅 Succès débloqué !</b>' + a.n + '<small>' + a.d + '</small>';
+  el.classList.add('show');
+  setTimeout(() => { el.classList.remove('show'); setTimeout(nextPop, 450); }, 4500);
+}
+let tt;
+function toast(m) {
+  const t = $('toast'); t.textContent = m; t.classList.add('show');
+  clearTimeout(tt); tt = setTimeout(() => t.classList.remove('show'), 3000);
+}
+let ac;
+function blip(f, d, type, v) {
+  if (S.mute) return;
+  try {
+    ac = ac || new (window.AudioContext || window.webkitAudioContext)();
+    const o = ac.createOscillator(), g = ac.createGain(), t = ac.currentTime;
+    o.type = type || 'sine'; o.frequency.value = f; o.connect(g); g.connect(ac.destination);
+    g.gain.setValueAtTime(v || 0.05, t); g.gain.exponentialRampToValueAtTime(0.0001, t + d);
+    o.start(t); o.stop(t + d);
+  } catch (e) {}
+}
+function chime() { blip(660, .15, 'sine', .06); setTimeout(() => blip(880, .2, 'sine', .06), 120); }
+function meow() { blip(700, .25, 'sawtooth', .03); setTimeout(() => blip(500, .3, 'sawtooth', .03), 150); }
+function chat() {
+  const c = document.createElement('button');
+  c.className = 'cat'; c.textContent = '🐈'; c.setAttribute('aria-label', 'Chasser le chat');
+  c.style.top = (15 + Math.random() * 45) + '%';
+  let done = false;
+  const end = ok => {
+    if (done) return; done = true; c.remove();
+    if (ok) {
+      const g = Math.max(50, cps() * 30);
+      S.score += g; S.total += g; S.chats++;
+      toast('Chat repoussé ! +' + fmt(g) + ' miettes'); chime();
+    } else {
+      const l = S.perks.p_cat ? 0 : Math.floor(S.score * 0.03);
+      S.score -= l; S.lost = (S.lost || 0) + 1;
+      if (l > 0) toast('Le chat a mangé ' + fmt(l) + ' miettes.');
+    }
+    render(); save();
+  };
+  c.addEventListener('click', () => end(true));
+  setTimeout(() => end(false), 6000);
+  $('arena').appendChild(c); meow();
+  if (S.perks.p_auto) setTimeout(() => c.click(), 1200);
+  toast("Un chat rôde ! Clique dessus avant qu'il ne vole des miettes.");
+}
+function planChat() {
+  setTimeout(() => { if (!document.hidden && view === 'clicker') chat(); planChat(); }, 90000 + Math.random() * 90000);
+}
+const NEED = [10, 25, 50, 100], TCOST = [200, 2000, 20000, 200000];
+const TDESC = ["Un petit coup de pouce.", "Les pigeons s'organisent.", "Management agressif.", "Plus personne ne comprend comment ça marche."];
+const tierCost = (u, t) => u.base * TCOST[t];
+const PERKS = [
+  {id:'p_click', r:0, ic:'🥖', n:"Baguette XXL", d:"Tes clics rapportent deux fois plus.", c:3},
+  {id:'p_start', r:0, ic:'🎺', n:"Départ en fanfare", d:"Chaque renaissance commence avec 5 000 miettes.", c:2},
+  {id:'p_cat', r:0, ic:'🐈', n:"Chat apprivoisé", d:"Les chats ne volent plus tes miettes.", c:5},
+  {id:'p_gold', r:0, ic:'🕊️', n:"Appeau à pigeons dorés", d:"Les pigeons dorés viennent deux fois plus souvent.", c:6},
+  {id:'p_off', r:0, ic:'🛌', n:"Heures sup'", d:"Hors ligne : 72 h au lieu de 24 h, à 75 % au lieu de 50 %.", c:4},
+  {id:'p_evt', r:1, ic:'🧲', n:"Aimant à événements", d:"Les événements arrivent 30 % plus souvent.", c:5},
+  {id:'p_keep', r:2, ic:'🥫', n:"Garde-manger", d:"Tu gardes 10 % de tes miettes en renaissant.", c:8},
+  {id:'p_tier', r:3, ic:'🧬', n:"Paliers héréditaires", d:"Tes paliers d'amélioration survivent aux renaissances.", c:14},
+  {id:'p_auto', r:4, ic:'🤖', n:"Pigeon concierge", d:"Les événements sont attrapés automatiquement.", c:25},
+  {id:'p_x2', r:5, ic:'🔱', n:"Ères parallèles", d:"Production ×2 supplémentaire.", c:60}
+];
+const avail = () => S.feathers - S.fspent;
+const REQ = n => 1e7 * Math.pow(80, n);
+const rebirthGain = () => Math.floor(Math.sqrt(Math.max(0, S.total - S.runStart) / REQ(S.rebirths)));
+const RBN = ["Le Réveil", "L'Expansion", "La Conquête", "Ciel et Terre", "Au-delà des étoiles", "Le Multivers"];
+const NEW_EVT = [
+  {id:'tour', r:1, ic:'🧳', n:"Touriste généreux", d:"+1 minute de production.", f:() => { const g = Math.max(200, cps() * 60); S.score += g; S.total += g; toast('Le touriste laisse ' + fmt(g) + ' miettes !'); }},
+  {id:'livr', r:2, ic:'🚚', n:"Livraison de pain", d:"Clics ×10 pendant 60 s.", f:() => { clickEnd = Date.now() + 60000; toast('Livraison ! Clics ×10 pendant 60 secondes'); }},
+  {id:'sold', r:3, ic:'🏷️', n:"Soldes de printemps", d:"Prix −20 % pendant 60 s.", f:() => { saleEnd = Date.now() + 60000; toast('Soldes ! Tout est à −20 % pendant 60 secondes'); }},
+  {id:'come', r:4, ic:'☄️', n:"Comète de miettes", d:"+5 minutes de production.", f:() => { const g = Math.max(2000, cps() * 300); S.score += g; S.total += g; toast('Une comète tombe : +' + fmt(g) + ' miettes !'); }}
+];
+function evt() {
+  const ok = NEW_EVT.filter(e => e.r <= S.rebirths);
+  if (!ok.length) return;
+  const e = ok[Math.floor(Math.random() * ok.length)], c = document.createElement('button');
+  c.className = 'cat gold'; c.textContent = e.ic; c.setAttribute('aria-label', e.n); c.style.top = (10 + Math.random() * 50) + '%';
+  let done = false;
+  const end = hit => { if (done) return; done = true; c.remove(); if (!hit) return; S.evts = (S.evts || 0) + 1; e.f(); chime(); render(); save(); };
+  c.addEventListener('click', () => end(true));
+  setTimeout(() => end(false), 8000);
+  if (S.perks.p_auto) setTimeout(() => end(true), 1200);
+  $('arena').appendChild(c);
+  toast(e.ic + ' ' + e.n + ' ! ' + e.d);
+}
+function planEvt() {
+  setTimeout(() => { if (!document.hidden && view === 'clicker') evt(); planEvt(); }, (S.perks.p_evt ? .7 : 1) * (150000 + Math.random() * 150000));
+}
+function renderRoadmap() {
+  $('roadmap').innerHTML = RBN.map((nm, i) => {
+    const k = i + 1, ic = S.rebirths >= k ? '✅' : S.rebirths === i ? '🎯' : '🔒', st = S.rebirths >= k ? 'done' : S.rebirths === i ? 'next' : '';
+    const items = UPS.filter(u => u.r === k).map(u => u.ic + ' ' + u.name).join(', ');
+    const evs = NEW_EVT.filter(e => e.r === k).map(e => e.ic + ' ' + e.n + ' (' + e.d.toLowerCase() + ')').join(', ');
+    const pk = PERKS.filter(p => p.r === k).map(p => p.ic + ' ' + p.n).join(', ');
+    return '<div class="era ' + st + '"><h3>' + ic + ' Renaissance ' + k + ' · ' + nm + '</h3><p class="req">Objectif : ' + fmt(REQ(i)) + ' miettes dans une même partie</p><ul><li>Production ×' + fmt(ERA_P[k]) + (ERA_C[k] > ERA_C[k - 1] ? ' · valeur des clics ×' + ERA_C[k] : '') + ' (en plus des plumes)</li>'
+      + (items ? '<li>Nouveaux objets : ' + items + '</li>' : '') + (evs ? '<li>Nouvel événement : ' + evs + '</li>' : '') + (pk ? '<li>Nouveau bonus permanent : ' + pk + '</li>' : '') + '</ul></div>';
+  }).join('') + '<p class="sub2">Au-delà de la renaissance 6, les ères ne changent plus mais chaque renaissance te rapporte toujours des plumes (+3 % chacune), avec un objectif toujours 80 fois plus grand.</p>';
+}
+function buildTiers() {
+  UPS.forEach(u => {
+    const b = document.createElement('button');
+    b.className = 'up tier'; b.id = 'tier-' + u.id;
+    b.innerHTML = '<span class="ic">' + u.ic + '</span><span><b></b><small></small></span><span class="cost"></span>';
+    b.addEventListener('click', () => {
+      const t = S.tiers[u.id] || 0, c = tierCost(u, t);
+      if (t < 4 && (S.owned[u.id] || 0) >= NEED[t] && S.score >= c) { S.score -= c; S.tiers[u.id] = t + 1; blip(420, .12, 'square', .04); render(); save(); }
+    });
+    $('tiers').appendChild(b);
+  });
+}
+function updTiers() {
+  UPS.forEach(u => {
+    const b = $('tier-' + u.id), t = S.tiers[u.id] || 0, n = S.owned[u.id] || 0;
+    b.hidden = (u.r || 0) > S.rebirths;
+    const [nm, ds, co] = b.querySelectorAll('b, small, .cost');
+    if (t >= 4) { nm.textContent = u.name + ' · palier max'; ds.textContent = 'Production ×16. Rien de plus à optimiser.'; co.textContent = '✓'; b.disabled = true; return; }
+    nm.textContent = u.name + ' · palier ' + (t + 1) + ' (×2)';
+    ds.textContent = TDESC[t] + ' Nécessite ' + NEED[t] + ' (tu en as ' + n + ').';
+    co.textContent = fmt(tierCost(u, t));
+    b.disabled = n < NEED[t] || S.score < tierCost(u, t);
+  });
+}
+function nbTiersAvail() {
+  let n = 0;
+  UPS.forEach(u => { const t = S.tiers[u.id] || 0; if (t < 4 && (S.owned[u.id] || 0) >= NEED[t] && S.score >= tierCost(u, t)) n++; });
+  return n;
+}
+function buildPerks() {
+  PERKS.forEach(p => {
+    const b = document.createElement('button');
+    b.className = 'up'; b.id = 'perk-' + p.id;
+    b.innerHTML = '<span class="ic">' + p.ic + '</span><span><b>' + p.n + '</b><small>' + p.d + '</small></span><span class="cost"></span>';
+    b.addEventListener('click', () => {
+      if (!S.perks[p.id] && avail() >= p.c) { S.perks[p.id] = true; S.fspent += p.c; blip(500, .15, 'triangle', .05); render(); save(); }
+    });
+    $('perks').appendChild(b);
+  });
+}
+function updRena() {
+  const run = S.total - S.runStart, g = rebirthGain(), need = REQ(S.rebirths), k = S.rebirths;
+  $('rn-feathers').textContent = avail() + ' 🪶';
+  $('rn-info').textContent = k + ' renaissance(s) · ' + S.feathers + ' plume(s) gagnée(s) (×' + fmt(plume()) + ') · production totale ×' + fmt(mult()) + ' · 1 clic = ' + fmt(clickPower()) + ' miettes';
+  $('rn-gain').textContent = g > 0
+    ? 'Renaître maintenant : +' + g + ' plume(s) dorée(s) et passage à la renaissance ' + (k + 1) + '. Tu repars de zéro.'
+    : 'Prochaine renaissance : ' + fmt(run) + ' / ' + fmt(need) + ' miettes gagnées dans cette partie.';
+  $('rebirth').disabled = g < 1;
+  renderRoadmap();
+  PERKS.forEach(p => {
+    const b = $('perk-' + p.id), own = S.perks[p.id], lock = p.r > S.rebirths;
+    b.querySelector('.cost').textContent = own ? '✓' : lock ? '🔒 R' + p.r : p.c + ' 🪶';
+    b.disabled = own || lock || avail() < p.c;
+  });
+}
+let rbSure = false;
+$('rebirth').addEventListener('click', () => {
+  const g = rebirthGain();
+  if (g < 1) return;
+  if (!rbSure) {
+    rbSure = true; $('rebirth').textContent = 'Confirmer : tout recommencer pour +' + g + ' 🪶 ?';
+    setTimeout(() => { rbSure = false; $('rebirth').textContent = 'Renaître'; }, 5000);
+    return;
+  }
+  rbSure = false; $('rebirth').textContent = 'Renaître';
+  S.feathers += g; S.rebirths++; S.score = Math.max(S.perks.p_start ? 5000 : 0, S.perks.p_keep ? S.score * 0.1 : 0); S.owned = {}; if (!S.perks.p_tier) S.tiers = {}; S.runStart = S.total;
+  toast('Renaissance ' + S.rebirths + ' · ' + (RBN[S.rebirths - 1] || 'Au-delà') + ' ! +' + g + ' plume(s) dorée(s)'); chime();
+  save(); location.hash = '#clicker'; showView('clicker');
+});
+function gold() {
+  const c = document.createElement('button');
+  c.className = 'cat gold'; c.textContent = '🕊️'; c.setAttribute('aria-label', 'Attraper le pigeon doré');
+  c.style.top = (10 + Math.random() * 50) + '%';
+  let done = false;
+  const end = ok => {
+    if (done) return; done = true; c.remove();
+    if (!ok) return;
+    S.golds = (S.golds || 0) + 1;
+    if (Math.random() < .65) { frenzyEnd = Date.now() + 20000; toast('Frénésie ! Production ×5 pendant 20 secondes'); }
+    else { const g = Math.max(100, cps() * 90); S.score += g; S.total += g; toast('Pigeon doré ! +' + fmt(g) + ' miettes'); }
+    chime(); render(); save();
+  };
+  c.addEventListener('click', () => end(true));
+  setTimeout(() => end(false), 8000);
+  if (S.perks.p_auto) setTimeout(() => c.click(), 1200);
+  $('arena').appendChild(c);
+}
+function planGold() {
+  setTimeout(() => { if (!document.hidden && view === 'clicker') gold(); planGold(); }, (S.perks.p_gold ? .5 : 1) * (120000 + Math.random() * 180000));
+}
+function updExtra() {
+  const fr = Date.now() < frenzyEnd;
+  const now = Date.now(), left = t => Math.ceil((t - now) / 1000) + ' s';
+  $('frenzy').textContent = [S.feathers || S.rebirths ? '🪶 Production ×' + fmt(mult()) : '', fr ? '✨ Frénésie ×5 : ' + left(frenzyEnd) : '', now < clickEnd ? '🚚 Clics ×10 : ' + left(clickEnd) : '', now < saleEnd ? '🏷️ Soldes −20 % : ' + left(saleEnd) : ''].filter(Boolean).join('  ·  ');
+  const lk = UPS.filter(u => (u.r || 0) > S.rebirths).length;
+  $('lock-hint').textContent = lk ? '🔒 ' + lk + ' objet(s) à débloquer en renaissant (voir la page Renaissance).' : '';
+  if (view === 'paliers') updTiers();
+  if (view === 'renaissance') updRena();
+  const g = rebirthGain(), n = nbTiersAvail();
+  $('badge-rena').textContent = g > 0 ? '+' + g + ' 🪶' : '';
+  $('badge-pal').textContent = n ? String(n) : '';
+}
+let storageOk = true;
+function save() {
+  S.t = Date.now(); S.ver = SAVE_VER;
+  try {
+    const v = JSON.stringify(S);
+    localStorage.setItem(KEY, v);
+    if (localStorage.getItem(KEY) !== v) storageOk = false;
+  } catch(e) { storageOk = false; }
+}
+addEventListener('pagehide', save);
+addEventListener('beforeunload', save);
+document.addEventListener('visibilitychange', () => { if (document.hidden) save(); });
+
+$('bread').addEventListener('click', e => {
+  const p = clickPower();
+  S.score += p; S.total += p; S.clicks++;
+  if (new Date().getHours() < 5) S.night = 1;
+  blip(520 + Math.random() * 80, .05, 'triangle', .05);
+  const a = $('arena'), box = a.getBoundingClientRect();
+  const el = document.createElement('span');
+  el.className = 'pop'; el.textContent = '+' + fmt(p);
+  el.style.left = (e.clientX ? e.clientX - box.left : box.width/2) + 'px';
+  el.style.top = (e.clientY ? e.clientY - box.top - 20 : 60) + 'px';
+  a.appendChild(el); setTimeout(() => el.remove(), 900);
+  render();
+  save();
+});
+
+let last = performance.now(), tick = 0;
+setInterval(() => {
+  const now = performance.now(), dt = (now - last) / 1000; last = now;
+  const g = cps() * dt;
+  if (g > 0) { S.score += g; S.total += g; render(); }
+  if (++tick % 20 === 0) save();
+}, 250);
+
+$('reset').addEventListener('click', () => {
+  const b = $('reset'), l = b.querySelector('span');
+  if (b.dataset.sure) {
+    S = fresh(); renderAch(); save(); delete b.dataset.sure; b.classList.remove('sure'); l.textContent = ' Reset';
+    location.hash = '#clicker'; showView('clicker');
+  } else {
+    b.dataset.sure = '1'; b.classList.add('sure'); l.textContent = ' Sûr ?';
+    setTimeout(() => { delete b.dataset.sure; b.classList.remove('sure'); l.textContent = ' Reset'; }, 4000);
+  }
+});
+
+// Progression hors ligne : les pigeons travaillent pendant ton absence (24 h maximum)
+function applyAway() {
+  if (!S.t) return;
+  const secs = Math.min((Date.now() - S.t) / 1000, S.perks.p_off ? 259200 : 86400);
+  S.offmax = Math.max(S.offmax || 0, secs);
+  const g = cps() * secs * (S.perks.p_off ? 0.75 : 0.5);
+  if (g >= 1) {
+    S.score += g; S.total += g;
+    $('away').textContent = 'Pendant ton absence, les pigeons ont ramassé ' + fmt(g) + ' miettes.';
+  }
+}
+
+$('export').addEventListener('click', () => {
+  S.t = Date.now();
+  const a = document.createElement('a');
+  a.href = URL.createObjectURL(new Blob([JSON.stringify(S)], {type: 'application/json'}));
+  a.download = 'empire-des-pigeons-sauvegarde.json';
+  a.click();
+  setTimeout(() => URL.revokeObjectURL(a.href), 1000);
+});
+$('import').addEventListener('click', () => $('file').click());
+$('file').addEventListener('change', e => {
+  const f = e.target.files[0];
+  if (!f) return;
+  f.text().then(t => {
+    const d = JSON.parse(t);
+    if (typeof d.score !== 'number' || !d.owned) throw new Error('format');
+    S = Object.assign(fresh(), d);
+    if (migrate()) toast("Ancienne sauvegarde convertie : nouvelle économie, partie remise à zéro (succès et plumes conservés).");
+    $('away').textContent = '';
+    applyAway(); renderAch(); render(); save();
+  }).catch(() => { $('away').textContent = 'Fichier de sauvegarde illisible.'; });
+  e.target.value = '';
+});
+
+$('snd').textContent = S.mute ? '🔇' : '🔊';
+$('snd').addEventListener('click', () => { S.mute = !S.mute; $('snd').textContent = S.mute ? '🔇' : '🔊'; checkAch(); save(); });
+applyAway();
+renderAch();
+render();
+save();
+planChat();
+planGold();
+planEvt();
+buildTiers(); buildPerks();
+addEventListener('hashchange', () => showView(location.hash.slice(1)));
+showView(location.hash.slice(1));
+setInterval(() => { if (view === 'succes') renderAch(); }, 1500);
+if (!storageOk) $('away').textContent = 'Ce navigateur ne garde pas la sauvegarde automatique : utilise « Sauvegarder dans un fichier ».';
+else if (/[\\/](temp|tmp)[\\/]|appdata|\.zip|rar\$/i.test(decodeURIComponent(location.href)))
+  $('away').textContent = 'Attention : le jeu semble ouvert depuis un zip ou un dossier temporaire. Dézippe le dossier ailleurs (Bureau, Documents) avant de jouer, sinon la partie sera perdue à la fermeture.';
+else if (location.protocol === 'file:')
+  $('away').textContent = 'Ouvert comme simple fichier : la sauvegarde automatique est peu fiable. Lance « lancer.py » (même dossier) pour que ta partie soit gardée.';
+if (migrated) {
+  $('away').textContent = "Nouvelle économie : ta partie a été remise à zéro (succès, plumes et bonus conservés).";
+  toast("Nouvelle économie ! Partie remise à zéro (succès et plumes conservés)");
+}
+</script>
+</body>
+</html>
