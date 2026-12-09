@@ -1,4 +1,4 @@
-# Empire des Pigeons (v6.9)
+# Empire des Pigeons (v6.15)
 
 Un clicker drôle : jette des baguettes, nourris des pigeons parisiens, achète une mamie, un touriste, la Tour Eiffel.
 
@@ -78,3 +78,40 @@ Les améliorations et les phrases drôles se trouvent en haut de chaque fichier 
 - Bouton **🎄 Noël** en haut à droite : flocons qui tombent, sapins enneigés avec guirlandes au bas de l'écran, guirlande lumineuse sous la barre du haut, palette rouge/vert/or, bonnet de Père Noël sur le logo.
 - S'active automatiquement du 1er décembre au 6 janvier ; désactivable à tout moment (réglage mémorisé).
 - Événement **Père Noël** 🎅 (cadeau de miettes) et 4 succès de Noël (99 succès au total).
+
+## v6.10 : corrections de bugs (version navigateur)
+- La page Succès ne clignote plus toutes les 1,5 s.
+- Mise en veille de l'ordinateur : la production pendant la veille suit maintenant les règles hors ligne (50 %, 24 h max) au lieu d'être créditée à 100 %.
+- Sons : le contexte audio est créé après le premier clic/touche (avant, il pouvait rester muet).
+- Très grands nombres lisibles : Brd (1e15), Tn (1e18), Trd (1e21), Qd (1e24), puis notation « e ».
+- « Chat apprivoisé » ne déclenche plus le succès « Chat affamé » ; un chat ne vole plus rien si tu n'es pas sur la page Clicker.
+- Sauvegarde corrompue : valeurs invalides remises à zéro au lieu de bloquer le jeu.
+- Le fond étoilé ne consomme plus de ressources en mode Noël. Numéro de version affiché en bas du menu.
+
+## v6.11 : lisibilité des textes (version navigateur)
+- Mode Noël : cartes, ères, succès et zone de la baguette passent sur un fond vert foncé quasi opaque et flouté, texte plus clair, ombre portée sur les titres, sapins atténués, flocons moins marqués.
+- Autres thèmes : texte secondaire plus clair, objets grisés moins pâles, cartes un peu plus sombres.
+- Python et C inchangés.
+
+## v6.12 : page Options (version navigateur)
+- Nouvelle page **⚙️ Options** dans le menu : volume (curseur), couper le son, fond animé, effets, **mode économie** (coupe fond, effets et flous pour les vieux téléphones).
+- Réglages gardés dans la sauvegarde (anciennes sauvegardes : tout reste activé, volume 100 %). Pas de migration nécessaire.
+- Le nettoyage de la sauvegarde est factorisé (`clean()`) et appliqué aussi à « Charger une sauvegarde ».
+- Python et C inchangés.
+
+## v6.13 : page Statistiques (version navigateur)
+- Nouvelle page **📊 Statistiques** dans le menu : partie en cours, production, totaux depuis le début (miettes, clics, temps de jeu, plus longue absence, succès), renaissances et événements.
+- Nouveau champ de sauvegarde `played` (temps de jeu, compté quand l'onglet est visible, à partir de la v6.13). Pas de migration : les anciennes sauvegardes démarrent à 0.
+- Python et C inchangés.
+
+## v6.14 : bannières de succès groupées (version navigateur)
+- Quand plusieurs succès se débloquent en même temps (ou pendant qu'une bannière est affichée), une **seule bannière** les regroupe : nombre, noms (4 maximum, puis « +N autres ») et récompenses cumulées. Avant, elles défilaient une par une (jusqu'à plusieurs dizaines de secondes).
+- Un succès seul garde la bannière habituelle. Pas de changement de sauvegarde.
+- Les raccourcis clavier prévus au plan sont abandonnés. Python et C inchangés.
+
+## v6.15 : fenêtre de retour (version navigateur)
+- Quand tu rouvres le jeu après **2 minutes ou plus**, une vraie fenêtre résume l'absence : durée, miettes ramassées, taux hors ligne (50 % / 75 %) et plafond (24 h / 72 h). Bouton « Merci les pigeons », ou Échap, ou clic à côté. Même fenêtre au réveil d'un onglet ou d'un ordinateur en veille.
+- Elle suit le fond choisi : palette de l'ère en cours, icône et sous-titre propres à chaque ère, et habillage spécial en mode Noël (🎅, liseré rouge/vert/doré).
+- En dessous de 2 minutes, la petite ligne sous la baguette reste.
+- Les bannières de succès attendent que la fenêtre soit fermée.
+- Python et C inchangés.

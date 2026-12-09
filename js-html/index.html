@@ -8,7 +8,7 @@
 <meta name="theme-color" content="#0e1030">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bagel+Fat+One&family=Nunito:wght@400;700;800&display=swap">
 <style>
-:root{--c1:#5eead4;--c2:#60a5fa;--c3:#c084fc;--c4:#f472b6;--bg1:#0e1030;--bg2:#171248;--bg3:#1b1140;--bg:#0e1030;--ink:#f3f0ff;--muted:#aaa7d4;--line:rgba(255,255,255,.14);--accent:#5eead4;--warn:#e9b8ff;--iri:#5eead4,#60a5fa,#c084fc,#f472b6;color-scheme:dark;box-sizing:border-box}
+:root{--c1:#5eead4;--c2:#60a5fa;--c3:#c084fc;--c4:#f472b6;--bg1:#0e1030;--bg2:#171248;--bg3:#1b1140;--bg:#0e1030;--ink:#f3f0ff;--muted:#c6c3ea;--line:rgba(255,255,255,.14);--accent:#5eead4;--warn:#e9b8ff;--iri:#5eead4,#60a5fa,#c084fc,#f472b6;color-scheme:dark;box-sizing:border-box}
 *,*::before,*::after{box-sizing:inherit}
 [hidden]{display:none!important}
 html{scroll-padding-top:70px}
@@ -61,7 +61,7 @@ main{max-width:1080px;margin:0 auto;padding:22px 16px calc(48px + env(safe-area-
 .up{display:grid;grid-template-columns:auto 1fr auto;gap:12px;align-items:center;text-align:left;width:100%;color:var(--ink);font:inherit;cursor:pointer;padding:11px 14px;border-radius:18px;border:1px solid var(--line);background:rgba(255,255,255,.05);transition:transform .12s,box-shadow .12s}
 .up:not(:disabled){border-color:color-mix(in srgb,var(--c1) 55%,transparent);background:linear-gradient(120deg,color-mix(in srgb,var(--c1) 14%,transparent),color-mix(in srgb,var(--c3) 12%,transparent));box-shadow:0 8px 26px color-mix(in srgb,var(--c1) 12%,transparent)}
 .up:not(:disabled):hover{transform:translateY(-2px)}
-.up:disabled{opacity:.55;cursor:not-allowed}
+.up:disabled{opacity:.72;cursor:not-allowed}
 .up .ic{font-size:1.9rem}
 .up b{display:block}
 .up small{color:var(--muted)}
@@ -99,6 +99,7 @@ main{max-width:1080px;margin:0 auto;padding:22px 16px calc(48px + env(safe-area-
 #menu{overflow-y:auto}
 .mh{margin:14px 0 2px 10px;font-size:.72rem;letter-spacing:.1em;text-transform:uppercase;color:var(--muted)}
 .tw{overflow-x:auto}
+#menu .ver{margin:auto 0 0 10px;font-size:.75rem;color:var(--muted)}
 .tbl{width:100%;border-collapse:collapse;font-size:.95rem}
 .tbl th,.tbl td{padding:8px 10px;border-bottom:1px solid var(--line);text-align:left;vertical-align:top}
 .tbl th{color:var(--muted);font-weight:700}
@@ -132,7 +133,7 @@ main{max-width:1080px;margin:0 auto;padding:22px 16px calc(48px + env(safe-area-
 .aurora i:nth-child(3){background:var(--c4);left:18vw;bottom:-34vmax;animation-duration:58s;animation-delay:-28s;opacity:.22}
 @keyframes drift{from{transform:translate(0,0) scale(1)}to{transform:translate(9vmax,7vmax) scale(1.25)}}
 #sky{position:fixed;inset:0;width:100%;height:100%;z-index:-1;pointer-events:none}
-section:not([hidden]){animation:viewin .4s ease-out}
+main > section:not([hidden]){animation:viewin .4s ease-out}
 @keyframes viewin{from{opacity:0;transform:translateY(12px)}to{opacity:1;transform:none}}
 .score span{background:linear-gradient(100deg,var(--c1),var(--c2),var(--c3),var(--c4),var(--c1));background-size:200% 100%;-webkit-background-clip:text;background-clip:text;color:transparent;animation:sheen 8s linear infinite}
 @keyframes sheen{to{background-position:200% 0}}
@@ -179,6 +180,50 @@ section:not([hidden]){animation:viewin .4s ease-out}
 .xmas .xbanner{display:block}
 .xmas .up{background-color:rgba(8,30,18,.86);-webkit-backdrop-filter:blur(6px);backdrop-filter:blur(6px)}
 .xmas .trees{height:32vh}
+.card,.era,.a:not(.on){background-color:rgba(10,8,36,.4)}
+.card li,.card p{color:#d9d6f3}
+.xmas{--muted:#e6f1e9;--line:rgba(255,255,255,.24);--warn:#fde9ff}
+.xmas .card,.xmas .era,.xmas .a:not(.on){background:rgba(5,26,14,.88);-webkit-backdrop-filter:blur(8px);backdrop-filter:blur(8px)}
+.xmas .arena{background:linear-gradient(160deg,rgba(5,30,16,.78),rgba(5,26,14,.55));-webkit-backdrop-filter:blur(6px);backdrop-filter:blur(6px)}
+.xmas .a.on{background:linear-gradient(#0d3320,#0d3320) padding-box,linear-gradient(135deg,var(--g)) border-box}
+.xmas .card li,.xmas .card p,.xmas .era li,.xmas .tbl td{color:#eef6f0}
+.xmas .card li b,.xmas .card p b,.xmas .era b{color:#fff}
+.xmas .hero h1,.xmas .sub2,.xmas .view>h2,.xmas .shopcol h2,.xmas .rate,.xmas .msg,.xmas .ct h3{text-shadow:0 1px 3px rgba(0,0,0,.9),0 0 14px rgba(0,0,0,.65)}
+.xmas .up:disabled{opacity:.8}
+.xmas .trees{opacity:.65}
+.tbl td.v{text-align:right;font-weight:800;color:var(--ink);white-space:nowrap}
+#awaywin{position:fixed;inset:0;z-index:30;display:grid;place-items:center;padding:16px;background:rgba(0,0,0,.62);animation:awin .25s ease-out}
+@keyframes awin{from{opacity:0}}
+.awaybox{position:relative;width:min(440px,100%);max-height:100%;overflow:auto;text-align:center;padding:24px 22px 22px;border:3px solid transparent;border-radius:28px;background:linear-gradient(160deg,var(--bg2),var(--bg1)) padding-box,linear-gradient(135deg,var(--iri)) border-box;box-shadow:0 20px 70px rgba(0,0,0,.55),0 0 60px color-mix(in srgb,var(--c1) 35%,transparent);animation:apop .35s cubic-bezier(.2,1.3,.4,1)}
+@keyframes apop{from{opacity:0;transform:translateY(24px) scale(.9)}}
+.aw-ic{font-size:2.6rem;line-height:1;width:1.8em;height:1.8em;display:grid;place-items:center;margin:0 auto 8px;border-radius:50%;background:radial-gradient(circle at 30% 25%,color-mix(in srgb,var(--c2) 45%,transparent),var(--bg1));border:3px solid var(--c1);box-shadow:0 0 30px color-mix(in srgb,var(--c3) 50%,transparent)}
+.awaybox h2{font-size:1.7rem}
+.aw-sub{color:var(--muted);margin:6px 0 10px}
+.awaybox .big{font-size:clamp(2.2rem,10vw,3.4rem);margin:2px 0 0}
+.aw-unit{margin:0 0 10px;font-weight:800;color:var(--ink)}
+.aw-note{color:var(--muted);font-size:.9rem;margin:0 0 6px}
+.xmas .awaybox{background:linear-gradient(160deg,var(--bg2),var(--bg1)) padding-box,linear-gradient(135deg,#f87171,#fde047,#4ade80,#f87171) border-box}
+.xmas .awaybox::before{content:"";position:absolute;left:22px;right:22px;top:-3px;height:9px;border-radius:0 0 12px 12px;background:repeating-linear-gradient(90deg,#f87171 0 14px,#fff 14px 28px,#4ade80 28px 42px)}
+.xmas .aw-ic{border-color:#fde047}
+@media(prefers-reduced-motion:reduce){#awaywin,.awaybox{animation:none}}
+.opt{display:flex;align-items:center;justify-content:space-between;gap:14px;padding:12px 0;border-bottom:1px solid var(--line)}
+.opt:last-child{border-bottom:0}
+.opt b{display:block}
+.opt small{display:block;color:var(--muted)}
+.opt input[type=range]{width:min(220px,45vw);accent-color:var(--accent)}
+.sw{flex:none;position:relative;width:52px;height:30px;border-radius:99px;border:1px solid var(--line);background:rgba(255,255,255,.14);cursor:pointer;padding:0;transition:background .2s}
+.sw::after{content:"";position:absolute;top:3px;left:3px;width:22px;height:22px;border-radius:50%;background:var(--ink);transition:transform .2s}
+.sw[aria-pressed=true]{background:linear-gradient(110deg,var(--iri));border-color:transparent}
+.sw[aria-pressed=true]::after{transform:translateX(22px);background:#0b1020}
+.sw:disabled{opacity:.5;cursor:not-allowed}
+.nobg .aurora i,.nobg .halo,.nobg .garland i,.nobg .orn,.nobg .score span{animation:none}
+.nobg #sky,.nobg #snow{display:none}
+.nofx .ring,.nofx .ring2,.nofx .dot,.nofx .pt,.nofx .fl{display:none}
+.nofx .bump,.nofx #bread.hit,.nofx .up.bump::after{animation:none}
+.eco *,.eco *::before,.eco *::after{-webkit-backdrop-filter:none!important;backdrop-filter:none!important}
+.eco #bread,.eco main>section:not([hidden]){animation:none}
+.eco .halo{filter:blur(18px)}
+@media(prefers-reduced-motion:reduce){.sw,.sw::after{transition:none}}
 @media(prefers-reduced-motion:reduce){.aurora i,#bread,section,.score span,.garland i,.orn{animation:none!important}.ring,.ring2,.dot{display:none}.halo{animation:none}.pop{animation:none;opacity:0}#bread,.up{transition:none}.cat{animation:none;left:40%}#toast,#achpop,.meter i,#menu{transition:none}.bump{animation:none}.fl,.pt{display:none}}
 </style>
 </head>
@@ -204,12 +249,15 @@ section:not([hidden]){animation:viewin .4s ease-out}
   <a id="tab-paliers" href="#paliers"><span>⬆️ Améliorations</span><em id="badge-pal"></em></a>
   <a id="tab-renaissance" href="#renaissance"><span>🪶 Renaissance</span><em id="badge-rena"></em></a>
   <a id="tab-succes" href="#succes"><span>🏅 Succès</span><em id="navcount">0/0</em></a>
+  <a id="tab-stats" href="#stats"><span>📊 Statistiques</span></a>
+  <a id="tab-options" href="#options"><span>⚙️ Options</span></a>
   <p class="mh">Guide</p>
   <a id="tab-g-start" href="#g-start"><span>📖 Bien démarrer</span></a>
   <a id="tab-g-objets" href="#g-objets"><span>🛒 Objets et paliers</span></a>
   <a id="tab-g-events" href="#g-events"><span>✨ Événements</span></a>
   <a id="tab-g-multi" href="#g-multi"><span>⚡ Multiplicateurs</span></a>
   <a id="tab-g-eres" href="#g-eres"><span>🌍 Ères et renaissances</span></a>
+  <p class="ver">Empire des Pigeons · v6.15</p>
 </aside>
 <div id="scrim" hidden></div>
 <main>
@@ -253,6 +301,20 @@ section:not([hidden]){animation:viewin .4s ease-out}
     <div class="hero"><h1>Tableau des succès</h1><p class="big" id="ach-total">0 / 0</p><div class="meter"><i id="ach-bar"></i></div><p class="sub2" id="ach-bonus"></p></div>
     <div id="ach"></div>
   </section>
+  <section id="v-stats" class="view guide" hidden>
+    <div class="hero"><h1>📊 Statistiques</h1><p class="sub2">Tout ce que tu as accompli depuis le début. Le temps de jeu est compté à partir de la v6.13.</p></div>
+    <div id="stats-list"></div>
+  </section>
+  <section id="v-options" class="view guide" hidden>
+    <div class="hero"><h1>⚙️ Options</h1><p class="sub2">Règle le son et les effets. Tout est gardé avec ta partie.</p></div>
+    <div class="card"><h2>Son</h2>
+      <div class="opt"><span><b>Volume</b><small id="o-vol-t">100 %</small></span><input type="range" id="o-vol" min="0" max="100" step="5" aria-label="Volume"></div>
+      <div class="opt"><span><b>Couper le son</b><small>Comme le bouton 🔊 en haut à droite.</small></span><button class="sw" id="o-mute" aria-pressed="false" aria-label="Couper le son"></button></div></div>
+    <div class="card"><h2>Affichage</h2>
+      <div class="opt"><span><b>Fond animé</b><small>Halos, particules, étoiles filantes et neige de Noël.</small></span><button class="sw" id="o-bg" aria-pressed="true" aria-label="Fond animé"></button></div>
+      <div class="opt"><span><b>Effets</b><small>Éclats, anneaux et étincelles quand tu cliques ou que tu achètes.</small></span><button class="sw" id="o-fx" aria-pressed="true" aria-label="Effets"></button></div>
+      <div class="opt"><span><b>Mode économie</b><small>Coupe le fond animé, les effets et les flous. Pour les vieux téléphones et la batterie.</small></span><button class="sw" id="o-eco" aria-pressed="false" aria-label="Mode économie"></button></div></div>
+  </section>
   <section id="v-g-start" class="view guide" hidden>
     <div class="hero"><h1>📖 Bien démarrer</h1><p class="sub2">Tout ce qu'il faut savoir pour jouer, en quelques lignes.</p></div>
     <div class="card"><h2>Le but du jeu</h2><ul>
@@ -264,14 +326,18 @@ section:not([hidden]){animation:viewin .4s ease-out}
       <li>Un objet <b>en couleur</b> : tu peux l'acheter. Un objet <b>grisé</b> : il te manque des miettes.</li>
       <li>Chaque achat d'un même objet coûte <b>15 % de plus</b> que le précédent.</li>
       <li>Sous ton score, « 0,5 miette par seconde » est ta <b>production</b>.</li></ul></div>
-    <div class="card"><h2>Lire les grands nombres</h2><ul><li><b>k</b> = mille · <b>M</b> = million · <b>Md</b> = milliard · <b>Bn</b> = mille milliards.</li></ul></div>
+    <div class="card"><h2>Lire les grands nombres</h2><ul><li><b>k</b> = mille · <b>M</b> = million · <b>Md</b> = milliard · <b>Bn</b> = mille milliards · <b>Brd</b> = million de milliards · <b>Tn</b> = milliard de milliards.</li></ul></div>
     <div class="card"><h2>Quand tu fermes le jeu</h2><ul>
       <li>Les pigeons continuent de travailler : à ton retour, tu récupères <b>50 %</b> de ce qu'ils ont produit, pour <b>24 heures</b> d'absence au maximum.</li>
-      <li>Le bonus permanent « Heures sup' » passe ça à <b>75 %</b> et <b>72 heures</b>.</li></ul></div>
+      <li>Le bonus permanent « Heures sup' » passe ça à <b>75 %</b> et <b>72 heures</b>.</li>
+      <li>À ton retour (après 2 minutes ou plus), une <b>fenêtre</b> te résume ce que les pigeons ont ramassé.</li></ul></div>
     <div class="card"><h2>Sauvegarde</h2><ul>
       <li>Le jeu sauvegarde <b>tout seul</b> dans ton navigateur.</li>
       <li>En haut à droite : <b>💾 Sauvegarder</b> crée un fichier de secours, <b>📂 Charger</b> le relit, <b>↺ Reset</b> efface tout (avec confirmation).</li></ul>
       <p class="tip">Si ta partie disparaît quand tu rouvres le fichier, lance le jeu avec <b>lancer.py</b> (dossier js-html) ou utilise 💾 avant de fermer.</p></div>
+    <div class="card"><h2>Réglages</h2><ul>
+      <li>La page <b>Options</b> (menu) règle le <b>volume</b>, le <b>fond animé</b> et les <b>effets</b>.</li>
+      <li>Le <b>mode économie</b> coupe tout ce qui consomme : utile sur un vieux téléphone ou pour ménager la batterie.</li></ul></div>
     <div class="card"><h2>🎄 Mode Noël</h2><ul>
       <li>Le bouton <b>🎄 Noël</b> (en haut à droite) ajoute des <b>flocons</b>, des <b>sapins</b>, une <b>guirlande</b> et des couleurs de fête.</li>
       <li>Il s'active tout seul en <b>décembre</b> et jusqu'au 6 janvier. Tu peux le couper ou le remettre quand tu veux.</li>
@@ -343,6 +409,7 @@ section:not([hidden]){animation:viewin .4s ease-out}
       <p class="tip">Conseil : au début, renais dès que tu atteins l'objectif. Plus tard, attends d'avoir 2 ou 3 plumes à gagner si ta production ralentit.</p></div>
   </section>
 </main>
+<div id="awaywin" hidden><div class="awaybox" role="dialog" aria-modal="true" aria-labelledby="aw-title"><div class="aw-ic" id="aw-ic" aria-hidden="true"></div><h2 id="aw-title"></h2><p class="aw-sub" id="aw-sub"></p><p class="big" id="aw-big"></p><p class="aw-unit">miettes ramassées</p><p class="aw-note" id="aw-note"></p><button class="cta" id="aw-ok">Merci les pigeons</button></div></div>
 <div id="toast" role="status" aria-live="polite"></div>
 <div id="achpop" role="status" aria-live="polite"></div>
 
@@ -380,7 +447,7 @@ const MSGS = [
   [3e8,'Les pigeons ont ouvert une ambassade. Elle a un balcon.'], [3e9,'Un satellite livre des miettes. Les astronomes sont perplexes.'], [5e10,'Une planète porte ton nom. Elle sent la baguette.'], [1e12,'Les galaxies se plient en deux pour te saluer.']
 ];
 const KEY = 'empire-pigeons-v1';
-const fresh = () => ({evts:0, score:0, total:0, clicks:0, chats:0, lost:0, offmax:0, night:0, seen:0, ach:{}, mute:false, owned:{}, tiers:{}, perks:{}, feathers:0, fspent:0, rebirths:0, runStart:0, golds:0});
+const fresh = () => ({evts:0, score:0, total:0, clicks:0, chats:0, lost:0, offmax:0, night:0, seen:0, ach:{}, mute:false, owned:{}, tiers:{}, perks:{}, feathers:0, fspent:0, rebirths:0, runStart:0, golds:0, played:0, vol:1, bg:true, fx:true, eco:false});
 let S = fresh();
 const SAVE_VER = 2;
 try { const r = localStorage.getItem(KEY); if (r) S = Object.assign(S, JSON.parse(r)); else S.ver = SAVE_VER; } catch(e) {}
@@ -392,8 +459,24 @@ function migrate() {
 }
 const migrated = migrate();
 if (S.xmas === undefined) S.xmas = xmasSeason();
+function clean() {
+  ['score', 'total', 'clicks', 'chats', 'lost', 'offmax', 'feathers', 'fspent', 'rebirths', 'runStart', 'golds', 'evts', 'santa', 'played'].forEach(k => { if (!Number.isFinite(S[k])) S[k] = 0; });
+  ['owned', 'tiers', 'perks', 'ach'].forEach(k => { if (!S[k] || typeof S[k] !== 'object') S[k] = {}; });
+  S.vol = Number.isFinite(S.vol) ? Math.min(1, Math.max(0, S.vol)) : 1;
+  ['bg', 'fx'].forEach(k => { S[k] = S[k] !== false; });
+  S.eco = S.eco === true;
+}
+clean();
 
-const fmt = n => n < 1000 ? (Math.round(n*10)/10).toLocaleString('fr-FR') : Intl.NumberFormat('fr-FR',{notation:'compact',maximumFractionDigits:2}).format(n);
+const COMPACT = Intl.NumberFormat('fr-FR', {notation: 'compact', maximumFractionDigits: 2});
+const BIG = [[1e24, 'Qd'], [1e21, 'Trd'], [1e18, 'Tn'], [1e15, 'Brd']];
+function fmt(n) {
+  if (!Number.isFinite(n)) return n > 0 ? '∞' : '0';
+  const a = Math.abs(n);
+  if (a >= 1e27) { const e = Math.floor(Math.log10(a)); return (n / Math.pow(10, e)).toLocaleString('fr-FR', {maximumFractionDigits: 2}) + ' e' + e; }
+  for (const [v, u] of BIG) if (a >= v) return (n / v).toLocaleString('fr-FR', {maximumSignificantDigits: 3}) + ' ' + u;
+  return a < 1000 ? (Math.round(n * 10) / 10).toLocaleString('fr-FR') : COMPACT.format(n);
+}
 const cost = u => Math.ceil(u.base * Math.pow(1.15, S.owned[u.id] || 0) * (Date.now() < saleEnd ? 0.8 : 1));
 let frenzyEnd = 0, saleEnd = 0, clickEnd = 0;
 const ERA_P = [1, 1.25, 1.5, 2, 3, 4, 6], ERA_C = [1, 1, 2, 2, 4, 4, 8];
@@ -406,6 +489,7 @@ const clickPower = () => ((1 + 0.2 * (S.owned.gants || 0) * tp('gants')) * plume
 const cps = () => UPS.reduce((t, u) => t + (u.cps || 0) * (S.owned[u.id] || 0) * tp(u.id), 0) * mult() * (Date.now() < frenzyEnd ? 5 : 1);
 
 const $ = id => document.getElementById(id);
+const bgOn = () => !S.eco && S.bg, fxOn = () => !S.eco && S.fx;
 const shop = $('shop');
 UPS.forEach(u => {
   const b = document.createElement('button');
@@ -544,16 +628,19 @@ function checkAch() {
     const g = Math.max(100, cps() * 60); S.score += g; S.total += g;
     let rw = '+' + fmt(g) + ' miettes · production +0,5 % pour toujours';
     if (a.cat === 'secret') { S.feathers++; rw += ' · +1 plume dorée'; }
-    a.rw = rw; popAch(a); chime(); } });
+    a.rw = rw; a.g = g; a.pl = a.cat === 'secret' ? 1 : 0; popAch(a); chime(); } });
   if (nw) { renderAch(); save(); }
 }
-const VIEWS = ['clicker', 'paliers', 'renaissance', 'succes', 'g-start', 'g-objets', 'g-events', 'g-multi', 'g-eres'];
+const VIEWS = ['clicker', 'paliers', 'renaissance', 'succes', 'stats', 'options', 'g-start', 'g-objets', 'g-events', 'g-multi', 'g-eres'];
 let view = 'clicker';
 function openMenu() { $('menu').classList.add('open'); $('scrim').hidden = false; $('burger').setAttribute('aria-expanded', 'true'); }
 function closeMenu() { $('menu').classList.remove('open'); $('scrim').hidden = true; $('burger').setAttribute('aria-expanded', 'false'); }
 $('burger').addEventListener('click', () => $('menu').classList.contains('open') ? closeMenu() : openMenu());
 $('scrim').addEventListener('click', closeMenu);
-addEventListener('keydown', e => { if (e.key === 'Escape') closeMenu(); });
+addEventListener('keydown', e => {
+  if (e.key === 'Escape') { closeMenu(); closeAway(); }
+  if (e.key === 'Tab' && !$('awaywin').hidden) { e.preventDefault(); $('aw-ok').focus(); }
+});
 function showView(v) {
   view = VIEWS.includes(v) ? v : 'clicker';
   VIEWS.forEach(x => { $('v-' + x).hidden = x !== view; $('tab-' + x).setAttribute('aria-current', x === view ? 'page' : 'false'); });
@@ -596,7 +683,7 @@ function applyTheme() {
   }
   function frame(t) {
     requestAnimationFrame(frame);
-    if (document.hidden || t - last < 33) return;
+    if (document.hidden || t - last < 33 || document.body.classList.contains('xmas') || document.body.classList.contains('nobg')) return;
     last = t; cx.clearRect(0, 0, W, H);
     P.forEach(p => {
       p.y -= p.s * k; p.x += p.d * k; p.t += .03;
@@ -636,7 +723,7 @@ const snow = (function () {
       if (f.y > H + 10) { f.y = -10; f.x = Math.random() * W; }
       if (f.x > W + 10) f.x = -10;
       if (f.x < -10) f.x = W + 10;
-      cx.globalAlpha = .55 + .3 * Math.sin(f.ph);
+      cx.globalAlpha = .4 + .25 * Math.sin(f.ph);
       if (f.g) { cx.font = (f.r * 4.2) + 'px sans-serif'; cx.fillStyle = '#cfe8ff'; cx.fillText('\u2744\uFE0E', f.x, f.y); }
       else { cx.fillStyle = '#fff'; cx.beginPath(); cx.arc(f.x, f.y, f.r, 0, 6.283); cx.fill(); }
     });
@@ -654,7 +741,12 @@ function setXmas() {
   document.body.classList.toggle('xmas', !!S.xmas);
   $('xmas').setAttribute('aria-pressed', S.xmas ? 'true' : 'false');
   applyTheme();
-  if (S.xmas) snow.start(); else snow.stop();
+  applyOpts();
+}
+function applyOpts() {
+  const c = document.body.classList;
+  c.toggle('nobg', !bgOn()); c.toggle('nofx', !fxOn()); c.toggle('eco', !!S.eco);
+  if (S.xmas && bgOn()) snow.start(); else snow.stop();
 }
 $('xmas').addEventListener('click', () => {
   S.xmas = !S.xmas; setXmas(); checkAch(); save();
@@ -662,6 +754,7 @@ $('xmas').addEventListener('click', () => {
 });
 { const gl = document.querySelector('.garland'); for (let i = 0; i < 70; i++) gl.appendChild(document.createElement('i')); }
 function crumbs(x, y, n) {
+  if (!fxOn()) return;
   for (let i = 0; i < n; i++) {
     const d = document.createElement('span'), a = Math.random() * 6.283, v = 30 + Math.random() * 60, s = 5 + Math.random() * 6;
     d.className = 'dot';
@@ -671,6 +764,7 @@ function crumbs(x, y, n) {
 }
 let combo = 0, comboT = 0;
 function clickFx(e) {
+  if (!fxOn()) return;
   const b = $('bread'), bw = b.parentElement, r = b.getBoundingClientRect();
   const x = e.clientX || r.left + r.width / 2, y = e.clientY || r.top + r.height / 2;
   combo = Date.now() - comboT < 700 ? Math.min(combo + 1, 30) : 1; comboT = Date.now();
@@ -681,6 +775,7 @@ function clickFx(e) {
   if (combo % 10 === 0) burst(x, y, ['✨', '⭐'], 6);
 }
 function burst(x, y, chars, n) {
+  if (!fxOn()) return;
   for (let i = 0; i < n; i++) {
     const e = document.createElement('span'), a = Math.random() * 6.283, d = 40 + Math.random() * 70;
     e.className = 'pt'; e.textContent = chars[i % chars.length];
@@ -690,6 +785,7 @@ function burst(x, y, chars, n) {
   }
 }
 function fx(el, txt) {
+  if (!fxOn()) return;
   const r = el.getBoundingClientRect(), x = r.left + r.width / 2, y = r.top + r.height / 2;
   el.classList.remove('bump'); void el.offsetWidth; el.classList.add('bump');
   const f = document.createElement('span');
@@ -701,16 +797,23 @@ function fx(el, txt) {
   crumbs(x, y, 8);
 }
 const popQ = []; let popBusy = false;
-function popAch(a) { popQ.push(a); if (!popBusy) nextPop(); }
+function popAch(a) { popQ.push(a); if (!popBusy) { popBusy = true; setTimeout(nextPop, 50); } }
 function nextPop() {
-  const a = popQ.shift();
-  if (!a) { popBusy = false; return; }
-  popBusy = true;
-  const el = $('achpop');
-  el.innerHTML = '<b>🏅 Succès débloqué !</b>' + a.n + '<small>' + a.d + '</small>' + (a.rw ? '<small>🎁 ' + a.rw + '</small>' : '');
+  if (!$('awaywin').hidden) { setTimeout(nextPop, 500); return; }
+  const l = popQ.splice(0);
+  if (!l.length) { popBusy = false; return; }
+  const el = $('achpop'), n = l.length;
+  if (n === 1) {
+    const a = l[0];
+    el.innerHTML = '<b>🏅 Succès débloqué !</b>' + a.n + '<small>' + a.d + '</small>' + (a.rw ? '<small>🎁 ' + a.rw + '</small>' : '');
+  } else {
+    const g = l.reduce((t, a) => t + (a.g || 0), 0), pl = l.reduce((t, a) => t + (a.pl || 0), 0);
+    el.innerHTML = '<b>🏅 ' + n + ' succès débloqués !</b>' + l.slice(0, 4).map(a => a.n).join(' · ') + (n > 4 ? ' · +' + (n - 4) + ' autres' : '')
+      + '<small>🎁 +' + fmt(g) + ' miettes · production +' + f2(n * 0.5) + ' %' + (pl ? ' · +' + pl + ' plume' + (pl > 1 ? 's' : '') + ' dorée' + (pl > 1 ? 's' : '') : '') + '</small>';
+  }
   el.classList.add('show');
   burst(innerWidth / 2, 90, ['🏅', '✨', '⭐'], 14);
-  setTimeout(() => { el.classList.remove('show'); setTimeout(nextPop, 450); }, 4500);
+  setTimeout(() => { el.classList.remove('show'); setTimeout(nextPop, 450); }, n > 1 ? 6000 : 4500);
 }
 let tt;
 function toast(m) {
@@ -718,13 +821,16 @@ function toast(m) {
   clearTimeout(tt); tt = setTimeout(() => t.classList.remove('show'), 3000);
 }
 let ac;
+function unlockAudio() {
+  try { ac = ac || new (window.AudioContext || window.webkitAudioContext)(); if (ac.state === 'suspended') ac.resume(); } catch (e) {}
+}
+['pointerdown', 'keydown'].forEach(ev => addEventListener(ev, unlockAudio));
 function blip(f, d, type, v) {
-  if (S.mute) return;
+  if (S.mute || S.vol < .01 || !ac || ac.state !== 'running') return;
   try {
-    ac = ac || new (window.AudioContext || window.webkitAudioContext)();
     const o = ac.createOscillator(), g = ac.createGain(), t = ac.currentTime;
     o.type = type || 'sine'; o.frequency.value = f; o.connect(g); g.connect(ac.destination);
-    g.gain.setValueAtTime(v || 0.05, t); g.gain.exponentialRampToValueAtTime(0.0001, t + d);
+    g.gain.setValueAtTime((v || 0.05) * S.vol, t); g.gain.exponentialRampToValueAtTime(0.0001, t + d);
     o.start(t); o.stop(t + d);
   } catch (e) {}
 }
@@ -743,8 +849,8 @@ function chat() {
       S.score += g; S.total += g; S.chats++;
       toast('Chat repoussé ! +' + fmt(g) + ' miettes'); chime();
     } else {
-      const l = S.perks.p_cat ? 0 : Math.floor(S.score * 0.03);
-      S.score -= l; S.lost = (S.lost || 0) + 1;
+      const l = S.perks.p_cat || view !== 'clicker' ? 0 : Math.floor(S.score * 0.03);
+      S.score -= l; if (l > 0) S.lost = (S.lost || 0) + 1;
       if (l > 0) toast('Le chat a mangé ' + fmt(l) + ' miettes.');
     }
     render(); save();
@@ -810,6 +916,44 @@ function renderRoadmap() {
       + (items ? '<li>Nouveaux objets : ' + items + '</li>' : '') + (evs ? '<li>Nouvel événement : ' + evs + '</li>' : '') + (pk ? '<li>Nouveau bonus permanent : ' + pk + '</li>' : '') + '</ul></div>';
   }).join('') + '<p class="sub2">Au-delà de la renaissance 6, les ères ne changent plus mais chaque renaissance te rapporte toujours des plumes (+3 % chacune), avec un objectif toujours 64 fois plus grand.</p>';
 }
+const dur = t => { t = Math.floor(t); const h = Math.floor(t / 3600), m = Math.floor(t % 3600 / 60); return h ? h + ' h ' + String(m).padStart(2, '0') + ' min' : m ? m + ' min ' + String(t % 60).padStart(2, '0') + ' s' : t + ' s'; };
+const STATS = [
+  ['🌱 Cette partie', [
+    ['Miettes en stock', () => fmt(S.score)],
+    ['Miettes gagnées dans cette partie', () => fmt(S.total - S.runStart)],
+    ['Objets possédés', () => fmt(nb())],
+    ['Paliers achetés', () => fmt(tiersN())]]],
+  ['⚙️ Production', [
+    ['Miettes par seconde', () => fmt(cps())],
+    ['Miettes par clic', () => fmt(clickPower())],
+    ['Multiplicateur de production', () => '×' + f2(mult())]]],
+  ['🥖 Depuis le début', [
+    ['Miettes gagnées en tout', () => fmt(S.total)],
+    ['Clics', () => fmt(S.clicks)],
+    ['Temps de jeu', () => dur(S.played)],
+    ['Plus longue absence', () => dur(S.offmax)],
+    ['Succès débloqués', () => Object.keys(S.ach).length + ' / ' + ACH.length]]],
+  ['🪶 Renaissance', [
+    ['Renaissances', () => fmt(S.rebirths)],
+    ['Plumes dorées gagnées', () => fmt(S.feathers)],
+    ['Plumes dépensées', () => fmt(S.fspent)]]],
+  ['✨ Événements', [
+    ['Chats repoussés', () => fmt(S.chats)],
+    ['Chats qui ont mangé tes miettes', () => fmt(S.lost)],
+    ['Pigeons dorés attrapés', () => fmt(S.golds)],
+    ['Événements de renaissance attrapés', () => fmt(S.evts)],
+    ['Pères Noël attrapés', () => fmt(S.santa)]]]
+];
+const statCells = [];
+function buildStats() {
+  STATS.forEach(([t, rows]) => {
+    const c = document.createElement('div'), h = document.createElement('h2'), w = document.createElement('div'), tb = document.createElement('table');
+    c.className = 'card'; w.className = 'tw'; tb.className = 'tbl'; h.textContent = t;
+    rows.forEach(([l, f]) => { const tr = tb.insertRow(), a = tr.insertCell(), v = tr.insertCell(); a.textContent = l; v.className = 'v'; statCells.push([v, f]); });
+    w.appendChild(tb); c.append(h, w); $('stats-list').appendChild(c);
+  });
+}
+function updStats() { statCells.forEach(([v, f]) => { const x = f(); if (v.textContent !== x) v.textContent = x; }); }
 function buildTiers() {
   UPS.forEach(u => {
     const b = document.createElement('button');
@@ -944,6 +1088,8 @@ function updExtra() {
   const lk = UPS.filter(u => (u.r || 0) > S.rebirths).length;
   $('lock-hint').textContent = lk ? '🔒 ' + lk + ' objet(s) à débloquer en renaissant (voir la page Renaissance).' : '';
   if (view === 'paliers') updTiers();
+  if (view === 'options') updOpts();
+  if (view === 'stats') updStats();
   if (view === 'renaissance') updRena();
   if (view.startsWith('g-')) renderGuide();
   const g = rebirthGain(), n = nbTiersAvail();
@@ -979,11 +1125,13 @@ $('bread').addEventListener('click', e => {
   save();
 });
 
-let last = performance.now(), tick = 0;
+let last = Date.now(), tick = 0;
 setInterval(() => {
-  const now = performance.now(), dt = (now - last) / 1000; last = now;
-  const g = cps() * dt;
+  const now = Date.now(), dt = Math.max(0, (now - last) / 1000); last = now;
+  if (!document.hidden && dt < 5) S.played += dt;
+  const g = cps() * (dt > 120 ? Math.min(dt, S.perks.p_off ? 259200 : 86400) * (S.perks.p_off ? 0.75 : 0.5) : dt);
   if (g > 0) { S.score += g; S.total += g; render(); }
+  if (dt > 120 && g >= 1) showAway(g, Math.min(dt, S.perks.p_off ? 259200 : 86400), dt);
   if (++tick % 20 === 0) save();
 }, 250);
 
@@ -999,14 +1147,31 @@ $('reset').addEventListener('click', () => {
 });
 
 // Progression hors ligne : les pigeons travaillent pendant ton absence (24 h maximum)
+const ERA_ICO = ['🥖', '🏙️', '🏛️', '🌍', '🚀', '🪐', '♾️'];
+function closeAway() { $('awaywin').hidden = true; }
+$('aw-ok').addEventListener('click', closeAway);
+$('awaywin').addEventListener('click', e => { if (e.target === $('awaywin')) closeAway(); });
+function showAway(g, secs, real) {
+  if (secs < 120) return;
+  const xm = S.xmas, e = era(), p = S.perks.p_off ? 75 : 50, cap = S.perks.p_off ? 72 : 24;
+  $('aw-ic').textContent = xm ? '🎅' : ERA_ICO[e];
+  $('aw-title').textContent = xm ? 'Joyeux Noël, te revoilà !' : 'Te revoilà !';
+  $('aw-sub').textContent = 'Absent depuis ' + dur(real) + ' · ' + (xm ? 'Spécial Noël' : e ? 'Ère ' + e + ' · ' + RBN[e - 1] : 'Les rues de Paris');
+  $('aw-big').textContent = '+' + fmt(g);
+  $('aw-note').textContent = 'Les pigeons travaillent à ' + p + ' % quand tu n\u2019es pas là' + (real > cap * 3600 ? ', et font la sieste au-delà de ' + cap + ' h.' : '.');
+  $('awaywin').hidden = false; $('aw-ok').focus();
+  burst(innerWidth / 2, innerHeight / 2, xm ? ['❄️', '🎁', '⭐'] : ['🥖', '✨', '🪙'], 12);
+}
+// Progression hors ligne : les pigeons travaillent pendant ton absence (24 h maximum)
 function applyAway() {
   if (!S.t) return;
-  const secs = Math.min((Date.now() - S.t) / 1000, S.perks.p_off ? 259200 : 86400);
+  const real = (Date.now() - S.t) / 1000, secs = Math.min(real, S.perks.p_off ? 259200 : 86400);
   S.offmax = Math.max(S.offmax || 0, secs);
   const g = cps() * secs * (S.perks.p_off ? 0.75 : 0.5);
   if (g >= 1) {
     S.score += g; S.total += g;
-    $('away').textContent = 'Pendant ton absence, les pigeons ont ramassé ' + fmt(g) + ' miettes.';
+    if (secs >= 120) showAway(g, secs, real);
+    else $('away').textContent = 'Pendant ton absence, les pigeons ont ramassé ' + fmt(g) + ' miettes.';
   }
 }
 
@@ -1025,7 +1190,7 @@ $('file').addEventListener('change', e => {
   f.text().then(t => {
     const d = JSON.parse(t);
     if (typeof d.score !== 'number' || !d.owned) throw new Error('format');
-    S = Object.assign(fresh(), d);
+    S = Object.assign(fresh(), d); clean();
     if (migrate()) toast("Ancienne sauvegarde convertie : nouvelle économie, partie remise à zéro (succès et plumes conservés).");
     $('away').textContent = '';
     if (S.xmas === undefined) S.xmas = xmasSeason(); setXmas();
@@ -1036,6 +1201,17 @@ $('file').addEventListener('change', e => {
 
 $('snd').textContent = S.mute ? '🔇' : '🔊';
 $('snd').addEventListener('click', () => { S.mute = !S.mute; $('snd').textContent = S.mute ? '🔇' : '🔊'; checkAch(); save(); });
+function updOpts() {
+  const pc = Math.round(S.vol * 100);
+  if ($('o-vol').value != pc) $('o-vol').value = pc;
+  $('o-vol-t').textContent = pc + ' %';
+  [['o-mute', S.mute], ['o-bg', bgOn()], ['o-fx', fxOn()], ['o-eco', S.eco]].forEach(([id, on]) => $(id).setAttribute('aria-pressed', on ? 'true' : 'false'));
+  $('o-bg').disabled = $('o-fx').disabled = !!S.eco;
+}
+$('o-vol').addEventListener('input', e => { S.vol = e.target.value / 100; updOpts(); });
+$('o-vol').addEventListener('change', () => { blip(660, .12, 'sine', .06); save(); });
+$('o-mute').addEventListener('click', () => { $('snd').click(); updOpts(); });
+[['o-bg', 'bg'], ['o-fx', 'fx'], ['o-eco', 'eco']].forEach(([id, k]) => $(id).addEventListener('click', () => { S[k] = !S[k]; applyOpts(); updOpts(); save(); }));
 applyAway();
 renderAch();
 render();
@@ -1043,7 +1219,7 @@ save();
 planChat();
 planGold();
 planEvt();
-buildTiers(); buildPerks();
+buildTiers(); buildPerks(); buildStats();
 setXmas();
 addEventListener('hashchange', () => showView(location.hash.slice(1)));
 showView(location.hash.slice(1));
