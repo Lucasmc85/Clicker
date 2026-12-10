@@ -1,4 +1,4 @@
-# Empire des Pigeons (v6.15)
+# Empire des Pigeons (v6.17)
 
 Un clicker drôle : jette des baguettes, nourris des pigeons parisiens, achète une mamie, un touriste, la Tour Eiffel.
 
@@ -115,3 +115,29 @@ Les améliorations et les phrases drôles se trouvent en haut de chaque fichier 
 - En dessous de 2 minutes, la petite ligne sous la baguette reste.
 - Les bannières de succès attendent que la fenêtre soit fermée.
 - Python et C inchangés.
+
+## v6.16 : optimisation téléphone + guirlandes vivantes (version navigateur)
+- **Succès** : catégories repliables (fermées par défaut sur téléphone, ouvertes sur ordinateur), bouton « Tout déplier / Tout replier », cartes plus compactes. La page passait de ~12 000 px de haut à quelques écrans. La page n'est plus reconstruite toutes les 1,5 s si rien n'a changé.
+- **Mini-barre de score** sur téléphone : quand le score sort de l'écran (en défilant dans la boutique), une pastille « score + production » reste en haut ; un tap te ramène à la baguette.
+- **Interface** : en-tête allégé (le titre devient invisible, le logo reste), boutons plus gros au doigt (44 px), boutique, cartes, tableaux, bannières et arène compacts, grilles qui ne dépassent plus sur écran de 320 px, défilement bloqué derrière le menu, pas de « tirer pour rafraîchir » ni de menu contextuel sur la baguette.
+- **Performance** : écritures dans la page seulement quand une valeur change (environ 4 fois moins de mises à jour DOM à vide), plus de rendu quand l'onglet est caché, chat et pigeons dorés animés par `transform`, fond plus léger sur téléphone (2 halos, flou réduit, moins de particules et de flocons, 30 ampoules), flous de Noël retirés sur téléphone, nombre d'éclats de clic plafonné.
+- **Guirlandes** : les boules des sapins bougent de trois façons (scintillement, balancement, pulsation) et le fil de lumières change de motif toutes les 12 s (scintillement, chenillard, clignotement alterné, balancement). Tout est lié à « Fond animé » (coupé en mode économie ou si le système demande moins d'animations). Correction au passage : les boules se décalaient pendant leur animation.
+- Python et C inchangés.
+
+## v6.17 : correctifs de la recherche de bugs (version navigateur + chargement Python)
+**Sécurité de la sauvegarde**
+- **Un seul onglet écrit** : si le jeu est ouvert dans un deuxième onglet, l'ancien se met en pause avec le message « Jeu ouvert ailleurs » et un bouton « Jouer ici ». Avant, chaque onglet écrasait la progression de l'autre.
+- **Sauvegarde illisible** : le texte abîmé est conservé tel quel dans `empire-pigeons-v1-corrompue` (avant, il était remplacé par une partie vierge) et un message l'indique.
+- **Nettoyage complet** à chaque chargement et à « Charger une sauvegarde » : chaque valeur est vérifiée (nombres finis et positifs, quantités et paliers bornés, seuls les objets, bonus et succès connus sont gardés, clés dangereuses comme `__proto__` ignorées). Fini le score « NaN » sur fichier abîmé.
+- **Stockage bloqué** par le navigateur : le bon avertissement s'affiche (avant : « Nouvelle économie… remise à zéro »).
+**Jeu**
+- **Succès de production** et leur récompense : calculés sans la frénésie ×5 (avant, un pigeon doré débloquait trop tôt des succès à bonus permanent).
+- **Mode Noël vraiment automatique** (1er déc. → 6 janv.) : il ne reste plus activé toute l'année. Le bouton 🎄 garde ton choix pour la saison en cours ; hors saison, activer Noël reste possible.
+- **Reset** garde les réglages (volume, son, effets, économie, Noël). Le bouton 🔊/🔇 est toujours juste après un Reset ou un import.
+- Succès « Tout au maximum » : le texte dit maintenant « 40 paliers (il y en a 72 en tout) ».
+**Accessibilité et performance**
+- Page Succès : le focus clavier reste sur la catégorie après l'avoir ouverte ou fermée.
+- Renaissance et Guide ne se reconstruisent plus 4 fois par seconde (seulement quand le contenu change).
+- Le ciel animé s'arrête vraiment en mode économie ou fond coupé, et couper/rallumer le fond n'accélère plus la neige.
+- Affichage : une absence absurde donne « plus de 30 jours », `NaN` n'apparaît plus dans les durées, et 999,96 s'affiche « 1 k ».
+**Python** : le chargement de sauvegarde ne plante plus sur un fichier de mauvais type (`[]`, `null`, `owned` en liste…) ; le fichier illisible est renommé `.corrompue`. Le reste du jeu Python est inchangé. C inchangé.
