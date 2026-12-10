@@ -1,4 +1,5 @@
-"""Empire des Pigeons - progression hors ligne : les pigeons travaillent quand tu fermes (24 h max)."""
+"""Empire des Pigeons - progression hors ligne : les pigeons travaillent quand tu fermes (24 h max).
+Chargement de sauvegarde robuste (v6.17) : un fichier illisible est mis de côté en .corrompue."""
 import json, math, os, random, time, tkinter as tk
 
 # Dans ton dossier personnel : la sauvegarde survit même si le script est lancé depuis un zip ou un dossier temporaire
@@ -174,11 +175,29 @@ class Jeu:
         try:
             with open(SAVE, encoding="utf-8") as f:
                 d = json.load(f)
-            self.score, self.total, self.owned = d["score"], d["total"], d["owned"]
-            self.t0 = d.get("t")
-            self.clicks, self.chats, self.ach = d.get("clicks", 0), d.get("chats", 0), d.get("ach", {})
-        except (OSError, ValueError, KeyError):
+            if not isinstance(d, dict):
+                raise ValueError("format")
+
+            def nb(v, entier=False, cap=1e300):
+                ok = isinstance(v, (int, float)) and not isinstance(v, bool) and math.isfinite(v) and v >= 0
+                return (int(min(v, cap)) if entier else float(min(v, cap))) if ok else 0
+
+            own = d.get("owned") if isinstance(d.get("owned"), dict) else {}
+            self.score, self.total = nb(d.get("score")), nb(d.get("total"))
+            self.owned = {u[0]: nb(own.get(u[0]), True, 4000) for u in UPS if nb(own.get(u[0]), True, 4000)}
+            t = d.get("t")
+            ok_t = isinstance(t, (int, float)) and not isinstance(t, bool) and 0 < t <= time.time()
+            self.t0 = t if ok_t else None
+            self.clicks, self.chats = nb(d.get("clicks"), True), nb(d.get("chats"), True)
+            ach = d.get("ach") if isinstance(d.get("ach"), dict) else {}
+            self.ach = {k: True for k, v in ach.items() if isinstance(k, str) and v is True}
+        except FileNotFoundError:
             pass
+        except (OSError, ValueError, TypeError, AttributeError):
+            try:
+                os.replace(SAVE, SAVE + ".corrompue")  # garde une copie du fichier illisible
+            except OSError:
+                pass
 
 if __name__ == "__main__":
     root = tk.Tk()

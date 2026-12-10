@@ -1,4 +1,4 @@
-# Empire des Pigeons (v6.17)
+# Empire des Pigeons (v6.22)
 
 Un clicker drôle : jette des baguettes, nourris des pigeons parisiens, achète une mamie, un touriste, la Tour Eiffel.
 
@@ -141,3 +141,27 @@ Les améliorations et les phrases drôles se trouvent en haut de chaque fichier 
 - Le ciel animé s'arrête vraiment en mode économie ou fond coupé, et couper/rallumer le fond n'accélère plus la neige.
 - Affichage : une absence absurde donne « plus de 30 jours », `NaN` n'apparaît plus dans les durées, et 999,96 s'affiche « 1 k ».
 **Python** : le chargement de sauvegarde ne plante plus sur un fichier de mauvais type (`[]`, `null`, `owned` en liste…) ; le fichier illisible est renommé `.corrompue`. Le reste du jeu Python est inchangé. C inchangé.
+
+## v6.18 : achat en lot (version navigateur)
+- Boutique : sélecteur **×1 / ×10 / ×100 / Max** au-dessus des objets. Le prix affiché est le total du lot (chaque exemplaire garde son +15 %, soldes comprises) ; « Max » achète autant d'exemplaires que tu peux. Un lot trop cher reste grisé avec son prix.
+- Nouveau champ de sauvegarde `buy` (gardé aussi par Reset). Pas de migration.
+- Python et C inchangés.
+
+## v6.19 : fil d'actualités (version navigateur)
+- Une ligne de **titres de journal** 📰 sous le score, qui change toutes les 15 s (fondu). 38 blagues : des générales, et d'autres qui n'apparaissent que si tu possèdes l'objet concerné (mamies, tour Eiffel, trader, satellite…), après une renaissance, pendant Noël, après un pigeon doré ou un chat gourmand, ou la nuit.
+- Pas de répétition d'affilée, rien d'écrit dans la sauvegarde, en pause quand l'onglet est caché ou hors de la page Clicker.
+- Python et C inchangés.
+
+## v6.20 : infos par objet (version navigateur)
+- Chaque carte de la boutique affiche une ligne d'infos : production totale de l'objet (miettes/s) et sa **part du total**, gain d'**un exemplaire de plus**, et **temps de remboursement** (prix actuel ÷ gain, soldes comprises). Un objet pas encore acheté montre ce qu'il rapporterait.
+- Gants de boulanger : bonus par clic et par paire (palier, plumes, ère et Baguette XXL compris).
+- Les valeurs ignorent la frénésie ×5 pour rester stables. Rien dans la sauvegarde. Python et C inchangés.
+
+## v6.21 : barre de renaissance (version navigateur)
+- Sur la page Clicker, sous le fil d'actualités : une **barre de progression** vers la prochaine renaissance (« Renaissance 2 : 3 M / 640 M (1 %) »). Quand tu peux renaître, elle devient dorée et annonce les plumes gagnées ; un clic ouvre la page Renaissance.
+- Rien dans la sauvegarde. Python et C inchangés.
+
+## v6.22 : pigeons visibles dans l'arène (version navigateur)
+- Des **pigeons** (le pigeon du logo, en SVG) se posent autour de la baguette : de 0 à 18 selon le nombre d'objets possédés (10 maximum sur téléphone). Ils bougent doucement, **picorent à chaque clic**, et **s'envolent quand un chat passe** (ils reviennent ensuite). Avec « Chat apprivoisé », ils restent calmes.
+- Liés aux options existantes : l'idle suit « Fond animé », le picorage suit « Effets », tout s'arrête en mode économie ou si le système demande moins d'animations.
+- Rien dans la sauvegarde. Python et C inchangés.
