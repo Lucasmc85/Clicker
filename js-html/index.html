@@ -83,6 +83,17 @@ main{max-width:1080px;margin:0 auto;padding:22px 16px calc(48px + env(safe-area-
 .nobg .pi{animation:none}
 @media(max-width:600px){.pg{width:32px;margin:-10px 0 0 -16px}}
 @media(prefers-reduced-motion:reduce){.pi,.pi.peck{animation:none}.pg{transition:none}}
+.skins{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(130px,100%),1fr));gap:10px;padding:8px 0 6px}
+.sk{font:inherit;color:var(--ink);cursor:pointer;text-align:center;padding:10px 8px;border-radius:16px;border:2px solid var(--line);background:rgba(255,255,255,.05);transition:transform .12s}
+.sk:not(:disabled):hover{transform:translateY(-2px)}
+.sk[aria-pressed=true]{border-color:var(--accent);box-shadow:0 0 18px color-mix(in srgb,var(--accent) 45%,transparent)}
+.sk:disabled{opacity:.6;cursor:not-allowed}
+.sk .sk-ic{display:block;font-size:2.2rem;line-height:1.2}
+.sk b{display:block;font-size:.9rem}
+.sk small{display:block;color:var(--muted);font-size:.72rem}
+.cr{position:absolute;z-index:2;min-width:44px;min-height:44px;font-size:2rem;line-height:1;background:none;border:0;cursor:pointer;animation:crpop .3s ease-out;filter:drop-shadow(0 3px 5px rgba(0,0,0,.5))}
+@keyframes crpop{from{transform:scale(0)}}
+@media(prefers-reduced-motion:reduce){.cr{animation:none}}
 .bm{display:flex;gap:6px;margin:0 0 10px}
 .bm button{flex:1;font:inherit;font-weight:800;color:var(--ink);cursor:pointer;padding:6px 8px;border-radius:12px;border:1px solid var(--line);background:rgba(255,255,255,.06);transition:background .15s}
 .bm button:hover{background:rgba(255,255,255,.14)}
@@ -241,7 +252,7 @@ main > section:not([hidden]){animation:viewin .4s ease-out}
 .opt:last-child{border-bottom:0}
 .opt b{display:block}
 .opt small{display:block;color:var(--muted)}
-.opt input[type=range]{width:min(220px,45vw);accent-color:var(--accent)}
+.opt input[type=range]{flex:none;width:min(220px,45vw);accent-color:var(--accent)}
 .sw{flex:none;position:relative;width:52px;height:30px;border-radius:99px;border:1px solid var(--line);background:rgba(255,255,255,.14);cursor:pointer;padding:0;transition:background .2s}
 .sw::after{content:"";position:absolute;top:3px;left:3px;width:22px;height:22px;border-radius:50%;background:var(--ink);transition:transform .2s}
 .sw[aria-pressed=true]{background:linear-gradient(110deg,var(--iri));border-color:transparent}
@@ -363,7 +374,7 @@ main{padding:14px 12px calc(40px + env(safe-area-inset-bottom,0px))}
   <a id="tab-g-events" href="#g-events"><span>✨ Événements</span></a>
   <a id="tab-g-multi" href="#g-multi"><span>⚡ Multiplicateurs</span></a>
   <a id="tab-g-eres" href="#g-eres"><span>🌍 Ères et renaissances</span></a>
-  <p class="ver">Empire des Pigeons · v6.22</p>
+  <p class="ver">Empire des Pigeons · v6.25</p>
 </aside>
 <div id="scrim" hidden></div>
 <button id="minibar" hidden aria-label="Remonter à la baguette"><span id="mb-score">0</span><small id="mb-rate"></small></button>
@@ -418,12 +429,14 @@ main{padding:14px 12px calc(40px + env(safe-area-inset-bottom,0px))}
   <section id="v-options" class="view guide" hidden>
     <div class="hero"><h1>⚙️ Options</h1><p class="sub2">Règle le son et les effets. Tout est gardé avec ta partie.</p></div>
     <div class="card"><h2>Son</h2>
-      <div class="opt"><span><b>Volume</b><small id="o-vol-t">100 %</small></span><input type="range" id="o-vol" min="0" max="100" step="5" aria-label="Volume"></div>
+      <div class="opt"><span><b>Effets sonores</b><small id="o-vol-t">100 %</small></span><input type="range" id="o-vol" min="0" max="100" step="5" aria-label="Volume des effets sonores"></div>
+      <div class="opt"><span><b>Ambiance</b><small id="o-amb-t">50 %</small><small>Roucoulements de pigeons, de temps en temps.</small></span><input type="range" id="o-amb" min="0" max="100" step="5" aria-label="Volume de l'ambiance"></div>
       <div class="opt"><span><b>Couper le son</b><small>Comme le bouton 🔊 en haut à droite.</small></span><button class="sw" id="o-mute" aria-pressed="false" aria-label="Couper le son"></button></div></div>
     <div class="card"><h2>Affichage</h2>
       <div class="opt"><span><b>Fond animé</b><small>Halos, particules, étoiles filantes et neige de Noël.</small></span><button class="sw" id="o-bg" aria-pressed="true" aria-label="Fond animé"></button></div>
       <div class="opt"><span><b>Effets</b><small>Éclats, anneaux et étincelles quand tu cliques ou que tu achètes.</small></span><button class="sw" id="o-fx" aria-pressed="true" aria-label="Effets"></button></div>
       <div class="opt"><span><b>Mode économie</b><small>Coupe le fond animé, les effets et les flous. Pour les vieux téléphones et la batterie.</small></span><button class="sw" id="o-eco" aria-pressed="false" aria-label="Mode économie"></button></div></div>
+    <div class="card"><h2>Baguette</h2><p class="sub2" style="margin:0 0 6px;text-align:left;font-size:.9rem">Change l'apparence de la baguette et de son halo. Chaque skin se débloque avec un succès.</p><div class="skins" id="skins"></div></div>
   </section>
   <section id="v-g-start" class="view guide" hidden>
     <div class="hero"><h1>📖 Bien démarrer</h1><p class="sub2">Tout ce qu'il faut savoir pour jouer, en quelques lignes.</p></div>
@@ -446,7 +459,7 @@ main{padding:14px 12px calc(40px + env(safe-area-inset-bottom,0px))}
       <li>En haut à droite : <b>💾 Sauvegarder</b> crée un fichier de secours, <b>📂 Charger</b> le relit, <b>↺ Reset</b> efface tout (avec confirmation).</li></ul>
       <p class="tip">Si ta partie disparaît quand tu rouvres le fichier, lance le jeu avec <b>lancer.py</b> (dossier js-html) ou utilise 💾 avant de fermer.</p></div>
     <div class="card"><h2>Réglages</h2><ul>
-      <li>La page <b>Options</b> (menu) règle le <b>volume</b>, le <b>fond animé</b> et les <b>effets</b>.</li>
+      <li>La page <b>Options</b> (menu) règle les <b>volumes</b> (effets sonores et ambiance), le <b>fond animé</b> et les <b>effets</b>.</li>
       <li>Le <b>mode économie</b> coupe tout ce qui consomme : utile sur un vieux téléphone ou pour ménager la batterie.</li></ul></div>
     <div class="card"><h2>🎄 Mode Noël</h2><ul>
       <li>Le bouton <b>🎄 Noël</b> (en haut à droite) ajoute des <b>flocons</b>, des <b>sapins</b>, une <b>guirlande</b> et des couleurs de fête.</li>
@@ -557,8 +570,20 @@ const MSGS = [
   [2000000,'L\u2019Empire est total. Les baguettes tremblent.'],
   [3e8,'Les pigeons ont ouvert une ambassade. Elle a un balcon.'], [3e9,'Un satellite livre des miettes. Les astronomes sont perplexes.'], [5e10,'Une planète porte ton nom. Elle sent la baguette.'], [1e12,'Les galaxies se plient en deux pour te saluer.']
 ];
+const SKINS = [
+  {id:'base', ic:'🥖', n:'Baguette', a:null},
+  {id:'croissant', ic:'🥐', n:'Croissant', a:'a2', h:['#fde68a','#fbbf24','#fb923c','#f472b6']},
+  {id:'painmie', ic:'🍞', n:'Pain de mie', a:'a9', h:['#fef3c7','#fde68a','#fdba74','#fcd34d']},
+  {id:'bretzel', ic:'🥨', n:'Bretzel', a:'u2', h:['#a16207','#d97706','#fbbf24','#fde68a']},
+  {id:'bagel', ic:'🥯', n:'Bagel', a:'h3', h:['#fcd34d','#f59e0b','#d97706','#fef3c7']},
+  {id:'doree', ic:'🥖', n:'Baguette dorée', a:'g2', f:'sepia(1) saturate(3) hue-rotate(-8deg) brightness(1.15)', h:['#fde047','#fbbf24','#f59e0b','#fef9c3']},
+  {id:'cristal', ic:'🥖', n:'Baguette de cristal', a:'r7', f:'hue-rotate(170deg) saturate(1.6) brightness(1.2)', h:['#a5f3fc','#67e8f9','#818cf8','#e0e7ff']},
+  {id:'arcenciel', ic:'🥖', n:'Baguette arc-en-ciel', a:'r8', f:'hue-rotate(290deg) saturate(1.8)', h:['#f87171','#fde047','#4ade80','#60a5fa','#c084fc']},
+  {id:'sable', ic:'🍪', n:'Sablé de Noël', a:'x2', h:['#86efac','#f87171','#fde047','#e2e8f0']},
+  {id:'couronne', ic:'👑', n:'Couronne impériale', a:'z1', h:['#fde047','#f59e0b','#f472b6','#c084fc']}
+];
 const KEY = 'empire-pigeons-v1';
-const fresh = () => ({evts:0, score:0, total:0, clicks:0, chats:0, lost:0, offmax:0, night:0, seen:0, ach:{}, mute:false, owned:{}, tiers:{}, perks:{}, feathers:0, fspent:0, rebirths:0, runStart:0, golds:0, played:0, vol:1, bg:true, fx:true, eco:false, xmasUser:0, xmasYr:0, buy:1});
+const fresh = () => ({evts:0, score:0, total:0, clicks:0, chats:0, lost:0, offmax:0, night:0, seen:0, ach:{}, mute:false, owned:{}, tiers:{}, perks:{}, feathers:0, fspent:0, rebirths:0, runStart:0, golds:0, played:0, vol:1, bg:true, fx:true, eco:false, xmasUser:0, xmasYr:0, buy:1, vamb:.5, skin:'base'});
 const OWNER = KEY + '-actif', TAB = Math.random().toString(36).slice(2);
 let passive = false, corrupt = false;
 const claim = () => { try { localStorage.setItem(OWNER, TAB); } catch (e) {} };
@@ -597,6 +622,8 @@ function clean() {
   S.vol = Number.isFinite(S.vol) ? Math.min(1, Math.max(0, S.vol)) : 1;
   ['bg', 'fx'].forEach(k => { S[k] = S[k] !== false; });
   S.eco = S.eco === true; S.mute = S.mute === true;
+  S.skin = SKINS.some(k => k.id === S.skin) ? S.skin : 'base';
+  S.vamb = Number.isFinite(S.vamb) ? Math.min(1, Math.max(0, S.vamb)) : .5;
   S.buy = [0, 1, 10, 100].includes(S.buy) ? S.buy : 1;
   S.night = S.night ? 1 : 0; S.seen = S.seen ? 1 : 0;
   S.xmasUser = S.xmasUser === 1 || S.xmasUser === -1 ? S.xmasUser : 0; S.xmasYr = Number.isFinite(S.xmasYr) ? S.xmasYr : 0;
@@ -614,7 +641,7 @@ function fmt(n) {
   const r = Math.round(n * 10) / 10; return Math.abs(r) < 1000 ? r.toLocaleString('fr-FR') : COMPACT.format(n);
 }
 const cost = u => Math.ceil(u.base * Math.pow(1.15, S.owned[u.id] || 0) * (Date.now() < saleEnd ? 0.8 : 1));
-let frenzyEnd = 0, saleEnd = 0, clickEnd = 0;
+let frenzyEnd = 0, saleEnd = 0, clickEnd = 0, slowEnd = 0, slowMul = 1;
 const ERA_P = [1, 1.25, 1.5, 2, 3, 4, 6], ERA_C = [1, 1, 2, 2, 4, 4, 8];
 const era = () => Math.min(S.rebirths, 6);
 const plume = () => 1 + 0.03 * S.feathers;
@@ -623,7 +650,7 @@ const mult = () => plume() * ERA_P[era()] * achB() * (S.perks.p_x2 ? 2 : 1);
 const tp = id => Math.pow(2, S.tiers[id] || 0);
 const clickPower = () => ((1 + 0.2 * (S.owned.gants || 0) * tp('gants')) * plume() * ERA_C[era()] + cps() * 0.01) * (S.perks.p_click ? 2 : 1) * (Date.now() < clickEnd ? 10 : 1);
 const cpsBase = () => UPS.reduce((t, u) => t + (u.cps || 0) * (S.owned[u.id] || 0) * tp(u.id), 0) * mult();
-const cps = () => cpsBase() * (Date.now() < frenzyEnd ? 5 : 1);
+const cps = () => cpsBase() * (Date.now() < frenzyEnd ? 5 : 1) * (Date.now() < slowEnd ? slowMul : 1);
 
 const $ = id => document.getElementById(id);
 const setT = (el, t) => { if (el.textContent !== t) el.textContent = t; };
@@ -633,6 +660,35 @@ addEventListener('resize', () => { LOW = matchMedia(LOWQ).matches; });
 const bgOn = () => !S.eco && S.bg, fxOn = () => !S.eco && S.fx;
 let skyKick = () => {};
 const shop = $('shop');
+const skinOf = () => SKINS.find(k => k.id === S.skin) || SKINS[0];
+let skinApplied = null;
+function applySkin() {
+  const k = skinOf(), b = $('bread'), h = document.querySelector('.halo');
+  skinApplied = S.skin;
+  b.textContent = k.ic; b.style.filter = k.f || '';
+  h.style.background = k.h ? 'conic-gradient(' + k.h.join(',') + ',' + k.h[0] + ')' : '';
+}
+const skinOk = k => !k.a || !!S.ach[k.a];
+function buildSkins() {
+  SKINS.forEach(k => {
+    const b = document.createElement('button');
+    b.className = 'sk'; b.id = 'sk-' + k.id; b.setAttribute('aria-pressed', 'false');
+    b.innerHTML = '<span class="sk-ic"></span><b></b><small></small>';
+    b.querySelector('.sk-ic').textContent = k.ic; if (k.f) b.querySelector('.sk-ic').style.filter = k.f;
+    b.querySelector('b').textContent = k.n;
+    b.addEventListener('click', () => { if (!skinOk(k)) return; S.skin = k.id; applySkin(); updSkins(); blip(520, .08, 'triangle', .04); save(); });
+    $('skins').appendChild(b);
+  });
+}
+function updSkins() {
+  SKINS.forEach(k => {
+    const b = $('sk-' + k.id), ok = skinOk(k), on = S.skin === k.id;
+    if (b.disabled !== !ok) b.disabled = !ok;
+    const p = String(on); if (b.getAttribute('aria-pressed') !== p) b.setAttribute('aria-pressed', p);
+    const a = k.a ? ACH.find(x => x.id === k.a) : null;
+    setT(b.querySelector('small'), on ? 'Équipé' : ok ? (a ? 'Débloqué' : 'Par défaut') : k.a === 'z1' ? '🔒 Succès secret' : '🔒 ' + a.n);
+  });
+}
 const flock = $('flock');
 let flockN = 0;
 function updFlock() {
@@ -686,13 +742,14 @@ UPS.forEach(u => {
   b.innerHTML = '<span class="ic">'+u.ic+'</span><span><b>'+u.name+'<span class="n"></span></b><small>'+u.desc+'</small><small class="info"></small></span><span class="cost"></span>';
   b.addEventListener('click', () => {
     const q = plan(u);
-    if (q.n > 0) { S.score -= q.c; S.owned[u.id] = (S.owned[u.id] || 0) + q.n; blip(300, .1, 'square', .04); render(); save(); fx(b, '+' + q.n); }
+    if (q.n > 0) { S.score -= q.c; S.owned[u.id] = (S.owned[u.id] || 0) + q.n; buyTone(); render(); save(); fx(b, '+' + q.n); }
   });
   shop.appendChild(b);
 });
 
 function render() {
   applyTheme();
+  if (skinApplied !== S.skin) applySkin();
   setT($('score'), S.score < 1e6 ? Math.floor(S.score).toLocaleString('fr-FR') : fmt(S.score));
   const r = cps();
   setT($('rate'), fmt(r) + (r >= 2 ? ' miettes par seconde' : ' miette par seconde') + ' · ' + fmt(clickPower()) + ' par clic');
@@ -831,7 +888,7 @@ function checkAch() {
     const g = Math.max(100, cpsBase() * 60); S.score += g; S.total += g;
     let rw = '+' + fmt(g) + ' miettes · production +0,5 % pour toujours';
     if (a.cat === 'secret') { S.feathers++; rw += ' · +1 plume dorée'; }
-    a.rw = rw; a.g = g; a.pl = a.cat === 'secret' ? 1 : 0; popAch(a); chime(); } });
+    const sk = SKINS.find(k => k.a === a.id); if (sk) rw += ' · skin ' + sk.ic + ' ' + sk.n; a.rw = rw; a.g = g; a.pl = a.cat === 'secret' ? 1 : 0; popAch(a); chime(); } });
   if (nw) { renderAch(); save(); }
 }
 const VIEWS = ['clicker', 'paliers', 'renaissance', 'succes', 'stats', 'options', 'g-start', 'g-objets', 'g-events', 'g-multi', 'g-eres'];
@@ -1047,14 +1104,39 @@ function unlockAudio() {
   try { ac = ac || new (window.AudioContext || window.webkitAudioContext)(); if (ac.state === 'suspended') ac.resume(); } catch (e) {}
 }
 ['pointerdown', 'keydown'].forEach(ev => addEventListener(ev, unlockAudio));
-function blip(f, d, type, v) {
-  if (S.mute || S.vol < .01 || !ac || ac.state !== 'running') return;
+function blip(f, d, type, v, amb) {
+  const vol = amb ? S.vamb : S.vol;
+  if (S.mute || vol < .01 || !ac || ac.state !== 'running') return;
   try {
     const o = ac.createOscillator(), g = ac.createGain(), t = ac.currentTime;
     o.type = type || 'sine'; o.frequency.value = f; o.connect(g); g.connect(ac.destination);
-    g.gain.setValueAtTime((v || 0.05) * S.vol, t); g.gain.exponentialRampToValueAtTime(0.0001, t + d);
+    g.gain.setValueAtTime((v || 0.05) * vol, t); g.gain.exponentialRampToValueAtTime(0.0001, t + d);
     o.start(t); o.stop(t + d);
   } catch (e) {}
+}
+const ERA_SND = [['square', 300], ['triangle', 330], ['sine', 370], ['triangle', 415], ['sawtooth', 440], ['sine', 494], ['square', 523]];
+function buyTone() {
+  const e = era(), [t, f] = ERA_SND[e];
+  blip(f, .1, t, .04);
+  if (e >= 3) setTimeout(() => blip(f * 1.5, .12, 'sine', .03), 60);
+  if (e >= 5) setTimeout(() => blip(f * 2, .14, 'sine', .025), 130);
+}
+function rebirthSnd() { [262, 330, 392, 523, 659, 784].forEach((f, i) => setTimeout(() => blip(f, .35, 'triangle', .06), i * 90)); }
+function coo() {
+  if (S.mute || S.vamb < .01 || !ac || ac.state !== 'running') return;
+  try {
+    const t0 = ac.currentTime, k = .9 + Math.random() * .25;
+    [[0, 430, 340], [.26, 430, 330], [.5, 400, 300]].forEach(([dt, a, b]) => {
+      const o = ac.createOscillator(), g = ac.createGain(), t = t0 + dt;
+      o.type = 'sine'; o.frequency.setValueAtTime(a * k, t); o.frequency.exponentialRampToValueAtTime(b * k, t + .18);
+      o.connect(g); g.connect(ac.destination);
+      g.gain.setValueAtTime(.0001, t); g.gain.exponentialRampToValueAtTime(.07 * S.vamb, t + .04); g.gain.exponentialRampToValueAtTime(.0001, t + .2);
+      o.start(t); o.stop(t + .22);
+    });
+  } catch (e) {}
+}
+function planCoo() {
+  setTimeout(() => { if (!document.hidden && flockN > 0) coo(); planCoo(); }, 25000 + Math.random() * 35000);
 }
 function chime() { blip(660, .15, 'sine', .06); setTimeout(() => blip(880, .2, 'sine', .06), 120); }
 function meow() { blip(700, .25, 'sawtooth', .03); setTimeout(() => blip(500, .3, 'sawtooth', .03), 150); }
@@ -1163,19 +1245,52 @@ const REQ = n => 1e7 * Math.pow(64, n);
 const rebirthGain = () => Math.floor(Math.sqrt(Math.max(0, S.total - S.runStart) / REQ(S.rebirths)));
 const RBN = ["Le Réveil", "L'Expansion", "La Conquête", "Ciel et Terre", "Au-delà des étoiles", "Le Multivers"];
 const NEW_EVT = [
-  {id:'tour', r:1, ic:'🧳', n:"Touriste généreux", d:"+1 minute de production.", f:() => { const g = Math.max(200, cps() * 60); S.score += g; S.total += g; toast('Le touriste laisse ' + fmt(g) + ' miettes !'); }},
-  {id:'livr', r:2, ic:'🚚', n:"Livraison de pain", d:"Clics ×10 pendant 60 s.", f:() => { clickEnd = Date.now() + 60000; toast('Livraison ! Clics ×10 pendant 60 secondes'); }},
-  {id:'sold', r:3, ic:'🏷️', n:"Soldes de printemps", d:"Prix −20 % pendant 60 s.", f:() => { saleEnd = Date.now() + 60000; toast('Soldes ! Tout est à −20 % pendant 60 secondes'); }},
-  {id:'come', r:4, ic:'☄️', n:"Comète de miettes", d:"+5 minutes de production.", f:() => { const g = Math.max(2000, cps() * 300); S.score += g; S.total += g; toast('Une comète tombe : +' + fmt(g) + ' miettes !'); }},
-  {id:'noel', r:0, x:1, ic:'🎅', n:"Père Noël", d:"+2 minutes de production et un cadeau.", f:() => { const g = Math.max(300, cps() * 120); S.score += g; S.total += g; S.santa = (S.santa || 0) + 1; toast('🎅 Le Père Noël te laisse ' + fmt(g) + ' miettes !'); burst(innerWidth / 2, innerHeight / 2, ['🎁', '⭐', '❄️'], 14); }}
+  {id:'tour', r:1, w:2, ic:'🧳', n:"Touriste généreux", d:"+1 minute de production.", f:() => { const g = Math.max(200, cps() * 60); S.score += g; S.total += g; toast('Le touriste laisse ' + fmt(g) + ' miettes !'); }},
+  {id:'livr', r:2, w:2, ic:'🚚', n:"Livraison de pain", d:"Clics ×10 pendant 60 s.", f:() => { clickEnd = Date.now() + 60000; toast('Livraison ! Clics ×10 pendant 60 secondes'); }},
+  {id:'sold', r:3, w:2, ic:'🏷️', n:"Soldes de printemps", d:"Prix −20 % pendant 60 s.", f:() => { saleEnd = Date.now() + 60000; toast('Soldes ! Tout est à −20 % pendant 60 secondes'); }},
+  {id:'come', r:4, w:2, ic:'☄️', n:"Comète de miettes", d:"+5 minutes de production.", f:() => { const g = Math.max(2000, cps() * 300); S.score += g; S.total += g; toast('Une comète tombe : +' + fmt(g) + ' miettes !'); }},
+  {id:'noel', r:0, x:1, w:2, ic:'🎅', n:"Père Noël", d:"+2 minutes de production et un cadeau.", f:() => { const g = Math.max(300, cps() * 120); S.score += g; S.total += g; S.santa = (S.santa || 0) + 1; toast('🎅 Le Père Noël te laisse ' + fmt(g) + ' miettes !'); burst(innerWidth / 2, innerHeight / 2, ['🎁', '⭐', '❄️'], 14); }},
+  {id:'voy', r:0, nc:1, ic:'✉️', n:"Pigeon voyageur", d:"Un colis : +45 s de production, parfois +2 minutes.", f:() => { const big = Math.random() < .3, g = big ? Math.max(400, cps() * 120) : Math.max(150, cps() * 45); S.score += g; S.total += g; toast('✉️ Le pigeon voyageur livre ' + fmt(g) + ' miettes' + (big ? ' : gros colis !' : ' !')); }},
+  {id:'rain', r:0, nc:1, ic:'🍞', n:"Pluie de miettes", d:"Attrape 5 miettes en 5 secondes : +15 s de production chacune, +45 s si tu les as toutes.", f:() => crumbRain()},
+  {id:'metro', r:1, ic:'🚇', n:"Grève du métro", d:"Clique vite pour la désamorcer (+20 s de production), sinon −25 % de production pendant 30 s.", f:() => { const g = Math.max(100, cps() * 20); S.score += g; S.total += g; toast('Grève désamorcée ! +' + fmt(g) + ' miettes'); }, m:() => { slowEnd = Date.now() + 30000; slowMul = .75; toast('🚇 Grève du métro : production −25 % pendant 30 secondes'); }},
+  {id:'pluie', r:2, ic:'🌧️', n:"Averse sur Paris", d:"Clique vite pour l'éclaircie (+20 s de production), sinon −30 % de production pendant 20 s.", f:() => { const g = Math.max(100, cps() * 20); S.score += g; S.total += g; toast('Éclaircie ! +' + fmt(g) + ' miettes'); }, m:() => { slowEnd = Date.now() + 20000; slowMul = .7; toast('🌧️ Averse : production −30 % pendant 20 secondes'); }}
 ];
-function evt() {
+function crumbRain() {
+  const a = $('arena'), els = [];
+  let got = 0, timer = 0;
+  const fin = () => {
+    els.forEach(b => b.remove());
+    if (got === 5) { const g = Math.max(100, cps() * 45); S.score += g; S.total += g; toast('Toutes attrapées ! +' + fmt(g) + ' miettes de bonus'); chime(); }
+    else toast(got ? got + ' miette' + (got > 1 ? 's' : '') + ' sur 5 attrapée' + (got > 1 ? 's' : '') : 'Les miettes sont tombées…');
+    render(); save();
+  };
+  for (let i = 0; i < 5; i++) {
+    const b = document.createElement('button');
+    b.className = 'cr'; b.textContent = '🍞'; b.setAttribute('aria-label', 'Attraper une miette');
+    b.style.left = (8 + Math.random() * 78) + '%'; b.style.top = (8 + Math.random() * 52) + '%';
+    b.addEventListener('click', () => {
+      if (!b.isConnected) return;
+      const r = b.getBoundingClientRect(); b.remove(); got++;
+      const g = Math.max(20, cps() * 15); S.score += g; S.total += g;
+      blip(560 + got * 90, .08, 'triangle', .05); burst(r.left + 20, r.top + 20, ['✨', '🍞'], 4);
+      if (got === 5) { clearTimeout(timer); fin(); } else render();
+    });
+    els.push(b); a.appendChild(b);
+  }
+  timer = setTimeout(fin, 5000);
+  if (S.perks.p_auto) els.forEach((b, i) => setTimeout(() => b.click(), 500 + i * 350));
+}
+function pickEvt() {
   const ok = NEW_EVT.filter(e => e.x ? S.xmas : e.r <= S.rebirths);
-  if (!ok.length) return;
-  const e = ok[Math.floor(Math.random() * ok.length)], c = document.createElement('button');
+  let t = ok.reduce((n, e) => n + (e.w || 1), 0) * Math.random();
+  for (const e of ok) { t -= e.w || 1; if (t < 0) return e; }
+  return ok[ok.length - 1];
+}
+function evt(id) {
+  const e = id ? NEW_EVT.find(x => x.id === id) : pickEvt(), c = document.createElement('button');
   c.className = 'cat gold'; c.textContent = e.ic; c.setAttribute('aria-label', e.n); c.style.top = (10 + Math.random() * 50) + '%';
   let done = false;
-  const end = hit => { if (done) return; done = true; const rc = c.getBoundingClientRect(); c.remove(); if (!hit) return; burst(rc.left + 24, rc.top + 24, ['✨', '🪙', '🕊️'], 10); S.evts = (S.evts || 0) + 1; e.f(); chime(); render(); save(); };
+  const end = hit => { if (done) return; done = true; const rc = c.getBoundingClientRect(); c.remove(); if (!hit) { if (e.m && view === 'clicker' && !document.hidden) { e.m(); render(); } return; } burst(rc.left + 24, rc.top + 24, ['✨', '🪙', '🕊️'], 10); if (!e.nc) S.evts = (S.evts || 0) + 1; e.f(); chime(); render(); save(); };
   c.addEventListener('click', () => end(true));
   setTimeout(() => end(false), 8000);
   if (S.perks.p_auto) setTimeout(() => end(true), 1200);
@@ -1183,7 +1298,7 @@ function evt() {
   toast(e.ic + ' ' + e.n + ' ! ' + e.d);
 }
 function planEvt() {
-  setTimeout(() => { if (!document.hidden && view === 'clicker') evt(); planEvt(); }, (S.perks.p_evt ? .7 : 1) * (150000 + Math.random() * 150000));
+  setTimeout(() => { if (!document.hidden && view === 'clicker') evt(); planEvt(); }, (S.perks.p_evt ? .7 : 1) * (120000 + Math.random() * 120000));
 }
 let roadHtml = '';
 function renderRoadmap() {
@@ -1193,7 +1308,7 @@ function renderRoadmap() {
     const evs = NEW_EVT.filter(e => e.r === k).map(e => e.ic + ' ' + e.n + ' (' + e.d.toLowerCase() + ')').join(', ');
     const pk = PERKS.filter(p => p.r === k).map(p => p.ic + ' ' + p.n).join(', ');
     return '<div class="era ' + st + '"><h3>' + ic + ' Renaissance ' + k + ' · ' + nm + '</h3><p class="req">Objectif : ' + fmt(REQ(i)) + ' miettes dans une même partie</p><ul><li>Production ×' + f2(ERA_P[k]) + (ERA_C[k] > ERA_C[k - 1] ? ' · valeur des clics ×' + ERA_C[k] : '') + ' (en plus des plumes)</li>'
-      + (items ? '<li>Nouveaux objets : ' + items + '</li>' : '') + (evs ? '<li>Nouvel événement : ' + evs + '</li>' : '') + (pk ? '<li>Nouveau bonus permanent : ' + pk + '</li>' : '') + '</ul></div>';
+      + (items ? '<li>Nouveaux objets : ' + items + '</li>' : '') + (evs ? '<li>Nouveaux événements : ' + evs + '</li>' : '') + (pk ? '<li>Nouveau bonus permanent : ' + pk + '</li>' : '') + '</ul></div>';
   }).join('') + '<p class="sub2">Au-delà de la renaissance 6, les ères ne changent plus mais chaque renaissance te rapporte toujours des plumes (+3 % chacune), avec un objectif toujours 64 fois plus grand.</p>';
   if (roadHtml !== h) { roadHtml = h; $('roadmap').innerHTML = h; }
 }
@@ -1301,7 +1416,7 @@ $('rebirth').addEventListener('click', () => {
   }
   rbSure = false; $('rebirth').textContent = 'Renaître';
   S.feathers += g; S.rebirths++; S.score = Math.max(S.perks.p_start ? 5000 : 0, S.perks.p_keep ? S.score * 0.1 : 0); S.owned = {}; if (!S.perks.p_tier) S.tiers = {}; S.runStart = S.total;
-  toast('Renaissance ' + S.rebirths + ' · ' + (RBN[S.rebirths - 1] || 'Au-delà') + ' ! +' + g + ' plume(s) dorée(s)'); chime(); burst(innerWidth / 2, innerHeight / 2, ['🪶', '✨', '🕊️'], 26);
+  toast('Renaissance ' + S.rebirths + ' · ' + (RBN[S.rebirths - 1] || 'Au-delà') + ' ! +' + g + ' plume(s) dorée(s)'); rebirthSnd(); burst(innerWidth / 2, innerHeight / 2, ['🪶', '✨', '🕊️'], 26);
   save(); location.hash = '#clicker'; showView('clicker');
 });
 function gold() {
@@ -1338,7 +1453,7 @@ function renderGuide() {
     ].map(a => ({c: [a[0] + ' ' + a[1], '✅ ' + a[2], a[3]]}));
     NEW_EVT.forEach(e => ev.push({c: [e.ic + ' ' + e.n, e.x ? '🎄 Mode Noël' + (S.xmas ? ' (actif)' : '') : S.rebirths >= e.r ? '✅ Débloqué' : '🔒 Renaissance ' + e.r, e.d]}));
     setH('g-events-list', table(['Événement', 'Disponible', 'Effet'], ev)
-      + '<p>Les événements de renaissance arrivent toutes les 2 min 30 à 5 min (un au hasard parmi ceux que tu as débloqués) et durent 8 s.</p>');
+      + '<p>Les autres événements arrivent toutes les 2 à 4 min (un au hasard parmi ceux que tu as débloqués, les plus anciens étant deux fois plus fréquents) et durent 8 s. Les malus (🚇 🌧️) se désamorcent en un clic ; ignorés, ils ralentissent un peu ta production.</p>');
   }
   if (view === 'g-multi') {
     const on = t => Date.now() < t ? 'actif ✅' : 'inactif';
@@ -1352,6 +1467,7 @@ function renderGuide() {
       {c: ['✨ Frénésie', 'Production ×5 pendant 20 s', on(frenzyEnd)]},
       {c: ['🚚 Livraison de pain', 'Clics ×10 pendant 60 s', on(clickEnd)]},
       {c: ['🏷️ Soldes', 'Prix −20 % pendant 60 s', on(saleEnd)]},
+      {c: ['🚇 Grève · 🌧️ Averse', "Production −25 % (30 s) ou −30 % (20 s) si tu ignores l'événement", on(slowEnd)]},
       {me: 1, c: ['Total', 'Plumes × ère × succès × bonus', 'production ×' + f2(mult()) + ' · 1 clic = ' + fmt(clickPower())]}
     ]));
   }
@@ -1366,7 +1482,7 @@ function renderGuide() {
 function updExtra() {
   const fr = Date.now() < frenzyEnd;
   const now = Date.now(), left = t => Math.ceil((t - now) / 1000) + ' s';
-  setT($('frenzy'), [S.feathers || S.rebirths ? '🪶 Production ×' + f2(mult()) : '', fr ? '✨ Frénésie ×5 : ' + left(frenzyEnd) : '', now < clickEnd ? '🚚 Clics ×10 : ' + left(clickEnd) : '', now < saleEnd ? '🏷️ Soldes −20 % : ' + left(saleEnd) : ''].filter(Boolean).join('  ·  '));
+  setT($('frenzy'), [S.feathers || S.rebirths ? '🪶 Production ×' + f2(mult()) : '', fr ? '✨ Frénésie ×5 : ' + left(frenzyEnd) : '', now < clickEnd ? '🚚 Clics ×10 : ' + left(clickEnd) : '', now < saleEnd ? '🏷️ Soldes −20 % : ' + left(saleEnd) : '', now < slowEnd ? '🐌 Production −' + Math.round((1 - slowMul) * 100) + ' % : ' + left(slowEnd) : ''].filter(Boolean).join('  ·  '));
   const lk = UPS.filter(u => (u.r || 0) > S.rebirths).length;
   setT($('lock-hint'), lk ? '🔒 ' + lk + ' objet(s) à débloquer en renaissant (voir la page Renaissance).' : '');
   {
@@ -1431,7 +1547,7 @@ setInterval(() => {
 $('reset').addEventListener('click', () => {
   const b = $('reset'), l = b.querySelector('span');
   if (b.dataset.sure) {
-    S = Object.assign(fresh(), {vol: S.vol, bg: S.bg, fx: S.fx, eco: S.eco, mute: S.mute, xmasUser: S.xmasUser, xmasYr: S.xmasYr, buy: S.buy}); S.xmas = xmasEff(); syncSnd(); setXmas(); renderAch(); save(); delete b.dataset.sure; b.classList.remove('sure'); l.textContent = ' Reset';
+    S = Object.assign(fresh(), {vol: S.vol, bg: S.bg, fx: S.fx, eco: S.eco, mute: S.mute, xmasUser: S.xmasUser, xmasYr: S.xmasYr, buy: S.buy, vamb: S.vamb}); S.xmas = xmasEff(); syncSnd(); setXmas(); renderAch(); save(); delete b.dataset.sure; b.classList.remove('sure'); l.textContent = ' Reset';
     location.hash = '#clicker'; showView('clicker');
   } else {
     b.dataset.sure = '1'; b.classList.add('sure'); l.textContent = ' Sûr ?';
@@ -1506,14 +1622,20 @@ const syncSnd = () => { $('snd').textContent = S.mute ? '🔇' : '🔊'; };
 syncSnd();
 $('snd').addEventListener('click', () => { S.mute = !S.mute; syncSnd(); checkAch(); save(); });
 function updOpts() {
+  updSkins();
   const pc = Math.round(S.vol * 100);
   if ($('o-vol').value != pc) $('o-vol').value = pc;
   $('o-vol-t').textContent = pc + ' %';
+  const pa = Math.round(S.vamb * 100);
+  if ($('o-amb').value != pa) $('o-amb').value = pa;
+  $('o-amb-t').textContent = pa + ' %';
   [['o-mute', S.mute], ['o-bg', bgOn()], ['o-fx', fxOn()], ['o-eco', S.eco]].forEach(([id, on]) => $(id).setAttribute('aria-pressed', on ? 'true' : 'false'));
   $('o-bg').disabled = $('o-fx').disabled = !!S.eco;
 }
 $('o-vol').addEventListener('input', e => { S.vol = e.target.value / 100; updOpts(); });
 $('o-vol').addEventListener('change', () => { blip(660, .12, 'sine', .06); save(); });
+$('o-amb').addEventListener('input', e => { S.vamb = e.target.value / 100; updOpts(); });
+$('o-amb').addEventListener('change', () => { coo(); save(); });
 $('o-mute').addEventListener('click', () => { $('snd').click(); updOpts(); });
 [['o-bg', 'bg'], ['o-fx', 'fx'], ['o-eco', 'eco']].forEach(([id, k]) => $(id).addEventListener('click', () => { S[k] = !S[k]; applyOpts(); updOpts(); save(); }));
 function pruneIds() {
@@ -1531,9 +1653,10 @@ render();
 save();
 newsNext(true);
 planChat();
+planCoo();
 planGold();
 planEvt();
-buildTiers(); buildPerks(); buildStats();
+buildTiers(); buildPerks(); buildStats(); buildSkins();
 document.querySelectorAll('#bm button').forEach(x => x.setAttribute('aria-pressed', String(+x.dataset.b === S.buy)));
 setXmas();
 addEventListener('hashchange', () => showView(location.hash.slice(1)));

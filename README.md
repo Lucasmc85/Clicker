@@ -1,4 +1,4 @@
-# Empire des Pigeons (v6.22)
+# Empire des Pigeons (v6.25)
 
 Un clicker drôle : jette des baguettes, nourris des pigeons parisiens, achète une mamie, un touriste, la Tour Eiffel.
 
@@ -165,3 +165,23 @@ Les améliorations et les phrases drôles se trouvent en haut de chaque fichier 
 - Des **pigeons** (le pigeon du logo, en SVG) se posent autour de la baguette : de 0 à 18 selon le nombre d'objets possédés (10 maximum sur téléphone). Ils bougent doucement, **picorent à chaque clic**, et **s'envolent quand un chat passe** (ils reviennent ensuite). Avec « Chat apprivoisé », ils restent calmes.
 - Liés aux options existantes : l'idle suit « Fond animé », le picorage suit « Effets », tout s'arrête en mode économie ou si le système demande moins d'animations.
 - Rien dans la sauvegarde. Python et C inchangés.
+
+## v6.23 : plus de sons (version navigateur)
+- **Timbre d'achat par ère** : chaque ère a sa note et son timbre ; à partir de l'ère 3 puis de l'ère 5, l'achat ajoute une ou deux notes d'harmonie.
+- **Arpège à la renaissance** (6 notes montantes) à la place du carillon.
+- **Roucoulements** synthétisés, toutes les 25 à 60 s, seulement si tu as des pigeons à l'écran et que l'onglet est visible.
+- **Deux curseurs** dans Options : « Effets sonores » (l'ancien volume) et « Ambiance » (roucoulements, 50 % par défaut). Le bouton muet coupe les deux.
+- Nouveau champ de sauvegarde `vamb` (gardé aussi par Reset). Pas de migration : les anciennes sauvegardes démarrent à 50 %.
+- Python et C inchangés.
+
+## v6.24 : skins de baguette (version navigateur)
+- Nouvelle carte **Baguette** dans la page Options : 10 skins (baguette, croissant, pain de mie, bretzel, bagel, baguette dorée, de cristal, arc-en-ciel, sablé de Noël, couronne impériale). Chaque skin change la baguette et la couleur de son halo.
+- Chaque skin se débloque avec un succès **déjà existant** (aucun succès ajouté) ; la bannière du succès annonce le skin gagné. Les skins verrouillés indiquent le succès à obtenir (le dernier reste secret).
+- Nouveau champ de sauvegarde `skin` (réinitialisé par Reset, qui efface aussi les succès). Pas de migration.
+- Python et C inchangés.
+
+## v6.25 : nouveaux événements (version navigateur)
+- **4 nouveaux événements** : ✉️ **Pigeon voyageur** (colis : +45 s de production, ou +2 min dans 30 % des cas), 🍞 **Pluie de miettes** (mini-jeu : 5 miettes à attraper en 5 s, +15 s de production chacune et +45 s si tu les as toutes), 🚇 **Grève du métro** (dès la renaissance 1) et 🌧️ **Averse** (dès la renaissance 2).
+- **Les deux derniers sont des malus légers** : un clic les désamorce (+20 s de production) ; ignorés, ils ralentissent la production de 25 % pendant 30 s / 30 % pendant 20 s. Ils ne se déclenchent que si tu es sur la page Clicker, et le Pigeon concierge les désamorce. Un petit bandeau 🐌 indique le ralentissement en cours.
+- **Équilibrage** : les anciens événements (touriste, livraison, soldes, comète, Père Noël) comptent double dans le tirage pour garder leur fréquence ; l'intervalle passe de 2 min 30–5 min à **2 min–4 min**. Les nouveaux événements de départ (voyageur, pluie de miettes) ne comptent pas pour les succès « événement de renaissance ».
+- Page Guide (Événements, Multiplicateurs) et feuille de route mises à jour. Rien dans la sauvegarde, aucune migration. Python et C inchangés.
