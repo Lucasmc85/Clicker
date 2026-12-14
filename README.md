@@ -1,4 +1,4 @@
-# Empire des Pigeons (v6.28)
+# Empire des Pigeons (v7.0)
 
 Un clicker drôle : jette des baguettes, nourris des pigeons parisiens, achète une mamie, un touriste, la Tour Eiffel.
 
@@ -209,3 +209,10 @@ Les améliorations et les phrases drôles se trouvent en haut de chaque fichier 
 - Équilibrage : aucune formule existante ne change ; les étoiles ajoutent un seul multiplicateur (visible dans le Guide « Multiplicateurs »). Lignes « Étoiles » et « Ascensions » dans Statistiques, carte dans le Guide, une blague en plus dans le fil d'actualités.
 - Nouveaux champs de sauvegarde `stars` et `asc` (nettoyés au chargement ; Reset les efface). Pas de migration : les parties existantes démarrent à 0 étoile.
 - Python et C inchangés.
+
+## v7.0 : version anglaise (version navigateur)
+- **Bouton 🌐 EN / FR** en haut à droite (et dans Options, carte « Langue ») : il traduit **tout** le jeu (menu, pages, Guide, objets, succès, bestiaire, événements, fil d'actualités, fenêtres et messages). La page se recharge et ta partie est gardée.
+- La langue est mémorisée à part (clé `empire-pigeons-v1-lang`) : elle n'est **pas** dans la sauvegarde, donc Reset, import et export ne la touchent pas, et aucune migration n'est nécessaire. Nombres en anglais (1.5K, 2.3M, 1.2B, 1.2T, Qa, Qi…), « Guide > Lire les grands nombres » traduit aussi.
+- **Système de traduction** : `tr('texte français')` + dictionnaire `EN` (en haut du script). Toute chaîne française affichée passe par `tr()` ; les blocs de texte de la page HTML sont traduits au chargement (`trStatic`). Pour ajouter un texte : l'écrire en français avec `tr()` et ajouter la ligne anglaise dans `EN`. En anglais, `MISS` (console : `MISS`) liste les textes sans traduction.
+- Le titre « Empire des Pigeons » devient « Pigeon Empire » en anglais. Le fichier de sauvegarde garde le même nom dans les deux langues.
+- Python et C restent en français (inchangés).

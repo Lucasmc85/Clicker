@@ -101,6 +101,8 @@ main{max-width:1080px;margin:0 auto;padding:22px 16px calc(48px + env(safe-area-
 .sp b{display:block}
 .sp small{display:block;color:var(--muted)}
 .xmas .sp{background-color:rgba(5,26,14,.88)}
+.langbtn{white-space:nowrap}
+@media(max-width:600px){#lang{padding:6px 6px;font-size:.78rem}}
 .bm{display:flex;gap:6px;margin:0 0 10px}
 .bm button{flex:1;font:inherit;font-weight:800;color:var(--ink);cursor:pointer;padding:6px 8px;border-radius:12px;border:1px solid var(--line);background:rgba(255,255,255,.06);transition:background .15s}
 .bm button:hover{background:rgba(255,255,255,.14)}
@@ -363,6 +365,7 @@ main{padding:14px 12px calc(40px + env(safe-area-inset-bottom,0px))}
     <button class="hb" id="import" title="Charger une sauvegarde">📂<span> Charger</span></button>
     <input type="file" id="file" accept=".json,application/json" hidden>
     <button class="hb" id="reset" title="Tout recommencer">↺<span> Reset</span></button>
+    <button class="hb langbtn" id="lang" aria-label="Switch to English" title="Switch to English">🌐 EN</button>
     <button id="snd" aria-label="Activer ou couper le son">🔊</button>
   </div>
 <div class="garland" aria-hidden="true"></div>
@@ -382,7 +385,7 @@ main{padding:14px 12px calc(40px + env(safe-area-inset-bottom,0px))}
   <a id="tab-g-events" href="#g-events"><span>✨ Événements</span></a>
   <a id="tab-g-multi" href="#g-multi"><span>⚡ Multiplicateurs</span></a>
   <a id="tab-g-eres" href="#g-eres"><span>🌍 Ères et renaissances</span></a>
-  <p class="ver">Empire des Pigeons · v6.28</p>
+  <p class="ver" id="ver">Empire des Pigeons · v7.0</p>
 </aside>
 <div id="scrim" hidden></div>
 <button id="minibar" hidden aria-label="Remonter à la baguette"><span id="mb-score">0</span><small id="mb-rate"></small></button>
@@ -453,6 +456,8 @@ main{padding:14px 12px calc(40px + env(safe-area-inset-bottom,0px))}
       <div class="opt"><span><b>Fond animé</b><small>Halos, particules, étoiles filantes et neige de Noël.</small></span><button class="sw" id="o-bg" aria-pressed="true" aria-label="Fond animé"></button></div>
       <div class="opt"><span><b>Effets</b><small>Éclats, anneaux et étincelles quand tu cliques ou que tu achètes.</small></span><button class="sw" id="o-fx" aria-pressed="true" aria-label="Effets"></button></div>
       <div class="opt"><span><b>Mode économie</b><small>Coupe le fond animé, les effets et les flous. Pour les vieux téléphones et la batterie.</small></span><button class="sw" id="o-eco" aria-pressed="false" aria-label="Mode économie"></button></div></div>
+    <div class="card"><h2>Langue</h2>
+      <div class="opt"><span><b>Langue du jeu</b><small>Français ou English. La page se recharge, ta partie est gardée.</small></span><button class="hb langbtn" id="lang2"></button></div></div>
     <div class="card"><h2>Baguette</h2><p class="sub2" style="margin:0 0 6px;text-align:left;font-size:.9rem">Change l'apparence de la baguette et de son halo. Chaque skin se débloque avec un succès.</p><div class="skins" id="skins"></div></div>
   </section>
   <section id="v-g-start" class="view guide" hidden>
@@ -567,71 +572,98 @@ main{padding:14px 12px calc(40px + env(safe-area-inset-bottom,0px))}
 <div id="achpop" role="status" aria-live="polite"></div>
 
 <script>
+const LANG = (() => { try { return localStorage.getItem('empire-pigeons-v1-lang') === 'en' ? 'en' : 'fr'; } catch (e) { return 'fr'; } })();
+const LOC = LANG === 'en' ? 'en-US' : 'fr-FR';
+const EN = {};
+const MISS = [];
+const tr = s => { if (LANG !== 'en') return s; const v = EN[s]; if (v !== undefined) return v; if (MISS.length < 800 && !MISS.includes(s)) MISS.push(s); return s; };
+Object.assign(EN, {"Empire des Pigeons": "Pigeon Empire", "Ouvrir le menu": "Open the menu", "Mode Noël": "Christmas mode", "Noël": "Christmas", "Sauvegarder dans un fichier": "Save to a file", "Sauvegarder": "Save", "Charger une sauvegarde": "Load a save", "Charger": "Load", "Tout recommencer": "Start everything over", "Reset": "Reset", "Activer ou couper le son": "Turn sound on or off", "Menu principal": "Main menu", "Menu": "Menu", "🥖 Clicker": "🥖 Clicker", "⬆️ Améliorations": "⬆️ Upgrades", "🪶 Renaissance": "🪶 Rebirth", "🏅 Succès": "🏅 Achievements", "🐦 Bestiaire": "🐦 Bestiary", "📊 Statistiques": "📊 Statistics", "⚙️ Options": "⚙️ Options", "Guide": "Guide", "📖 Bien démarrer": "📖 Getting started", "🛒 Objets et paliers": "🛒 Items and tiers", "✨ Événements": "✨ Events", "⚡ Multiplicateurs": "⚡ Multipliers", "🌍 Ères et renaissances": "🌍 Eras and rebirths", "Remonter à la baguette": "Back up to the baguette", "miettes": "crumbs", "Jeter une baguette": "Throw a baguette", "🎄 <b>Joyeux Noël !</b> Les pigeons ont accroché des guirlandes. Attrape le Père Noël quand il traverse l'écran !": "🎄 <b>Merry Christmas!</b> The pigeons have hung up garlands. Catch Santa when he crosses the screen!", "La boutique des pigeons": "The pigeon shop", "Quantité à acheter": "Quantity to buy", "Max": "Max", "Améliorations": "Upgrades", "Possède beaucoup d'un même élément pour débloquer des paliers : chaque palier double sa production (jusqu'à ×16). Les paliers repartent à zéro à chaque renaissance.": "Own lots of the same item to unlock tiers: each tier doubles its production (up to ×16). Tiers reset to zero at every rebirth.", "Renaissance": "Rebirth", "Renaître": "Be reborn", "Comment ça marche": "How it works", "Quand tu atteins l'objectif de miettes <b>dans une même partie</b>, tu peux <b>renaître</b> : tu repars de zéro et tu gagnes des <b>plumes dorées</b>.": "When you reach the crumb goal <b>in a single run</b>, you can <b>be reborn</b>: you start over from zero and earn <b>golden feathers</b>.", "Chaque plume donne <b>+3 % de production et de clics</b> pour toujours. Tu peux aussi les dépenser dans des <b>bonus permanents</b> (une plume dépensée compte toujours pour le +3 %).": "Each feather gives <b>+3% production and clicks</b> forever. You can also spend them on <b>permanent bonuses</b> (a spent feather still counts for the +3%).", "Chaque renaissance ouvre une <b>nouvelle ère</b> : multiplicateur de production, nouveaux objets, nouveaux événements et nouveaux bonus.": "Each rebirth opens a <b>new era</b>: production multiplier, new items, new events and new bonuses.", "L'objectif est <b>64 fois plus grand</b> à chaque ère. Plus tu attends avant de renaître, plus tu gagnes de plumes (racine carrée de tes miettes divisées par l'objectif).": "The goal is <b>64 times bigger</b> in each era. The longer you wait before being reborn, the more feathers you get (square root of your crumbs divided by the goal).", "Tu <b>gardes</b> : succès, plumes, bonus permanents, statistiques. Ce qui <b>repart à zéro</b> : miettes, objets et paliers (sauf avec « Paliers héréditaires »).": "You <b>keep</b>: achievements, feathers, permanent bonuses, statistics. What <b>resets to zero</b>: crumbs, items and tiers (except with “Inherited tiers”).", "Feuille de route des ères": "Era roadmap", "Défis de renaissance": "Rebirth challenges", "Choisis un défi : à ta prochaine renaissance, ta nouvelle partie se joue avec une contrainte. Atteins l'objectif de renaissance en la respectant pour gagner <b>+2 plumes dorées</b> (une seule fois par défi). Tu peux abandonner à tout moment.": "Pick a challenge: at your next rebirth, your new run is played with a constraint. Reach the rebirth goal while respecting it to earn <b>+2 golden feathers</b> (only once per challenge). You can give up at any time.", "Ascension ⭐": "Ascension ⭐", "S'élever": "Ascend", "Bonus permanents (payés en plumes)": "Permanent bonuses (paid in feathers)", "Tableau des succès": "Achievements board", "Les espèces de pigeons que tu croises en jouant. Aucune récompense : c'est juste pour le plaisir de tout trouver.": "The pigeon species you come across while playing. No reward: it is just for the fun of finding them all.", "Tout ce que tu as accompli depuis le début. Le temps de jeu est compté à partir de la v6.13.": "Everything you have accomplished since the start. Play time is counted from v6.13.", "Règle le son et les effets. Tout est gardé avec ta partie.": "Adjust sound and effects. Everything is saved with your game.", "Son": "Sound", "Effets sonores": "Sound effects", "Volume des effets sonores": "Sound effects volume", "Ambiance": "Ambience", "Roucoulements de pigeons, de temps en temps.": "Pigeon cooing, every now and then.", "Volume de l'ambiance": "Ambience volume", "<b>Couper le son</b><small>Comme le bouton 🔊 en haut à droite.</small>": "<b>Mute</b><small>Same as the 🔊 button at the top right.</small>", "Couper le son": "Mute", "Affichage": "Display", "<b>Fond animé</b><small>Halos, particules, étoiles filantes et neige de Noël.</small>": "<b>Animated background</b><small>Halos, particles, shooting stars and Christmas snow.</small>", "Fond animé": "Animated background", "<b>Effets</b><small>Éclats, anneaux et étincelles quand tu cliques ou que tu achètes.</small>": "<b>Effects</b><small>Bursts, rings and sparkles when you click or buy.</small>", "Effets": "Effects", "<b>Mode économie</b><small>Coupe le fond animé, les effets et les flous. Pour les vieux téléphones et la batterie.</small>": "<b>Power-saving mode</b><small>Turns off the animated background, effects and blurs. For old phones and battery life.</small>", "Mode économie": "Power-saving mode", "Langue": "Language", "<b>Langue du jeu</b><small>Français ou English. La page se recharge, ta partie est gardée.</small>": "<b>Game language</b><small>Français or English. The page reloads, your game is kept.</small>", "Baguette": "Baguette", "Change l'apparence de la baguette et de son halo. Chaque skin se débloque avec un succès.": "Change the look of the baguette and its halo. Each skin is unlocked with an achievement.", "Tout ce qu'il faut savoir pour jouer, en quelques lignes.": "Everything you need to know to play, in a few lines.", "Le but du jeu": "The goal of the game", "Tu <b>cliques sur la baguette</b> 🥖 pour récolter des <b>miettes</b>.": "You <b>click the baguette</b> 🥖 to collect <b>crumbs</b>.", "Avec les miettes, tu <b>achètes des objets</b> qui produisent des miettes <b>tout seuls</b>, même quand tu ne fais rien.": "With crumbs, you <b>buy items</b> that produce crumbs <b>on their own</b>, even when you are doing nothing.", "Quand tu en as assez, tu peux <b>renaître</b> : tu recommences en plus fort, avec de nouvelles choses à débloquer.": "When you have enough, you can <b>be reborn</b>: you start over stronger, with new things to unlock.", "Tes premières minutes": "Your first minutes", "Clique jusqu'à pouvoir acheter une <b>Mamie du banc</b> (15 miettes).": "Click until you can buy a <b>Park-bench granny</b> (15 crumbs).", "Un objet <b>en couleur</b> : tu peux l'acheter. Un objet <b>grisé</b> : il te manque des miettes.": "An item <b>in color</b>: you can buy it. A <b>greyed-out</b> item: you are missing crumbs.", "Chaque achat d'un même objet coûte <b>15 % de plus</b> que le précédent.": "Each purchase of the same item costs <b>15% more</b> than the previous one.", "Sous ton score, « 0,5 miette par seconde » est ta <b>production</b>.": "Under your score, “0.5 crumb per second” is your <b>production</b>.", "Lire les grands nombres": "Reading big numbers", "<b>k</b> = mille · <b>M</b> = million · <b>Md</b> = milliard · <b>Bn</b> = mille milliards · <b>Brd</b> = million de milliards · <b>Tn</b> = milliard de milliards.": "<b>K</b> = thousand · <b>M</b> = million · <b>B</b> = billion · <b>T</b> = trillion · <b>Qa</b> = quadrillion · <b>Qi</b> = quintillion.", "Quand tu fermes le jeu": "When you close the game", "Les pigeons continuent de travailler : à ton retour, tu récupères <b>50 %</b> de ce qu'ils ont produit, pour <b>24 heures</b> d'absence au maximum.": "The pigeons keep working: when you come back, you collect <b>50%</b> of what they produced, for <b>24 hours</b> of absence at most.", "Le bonus permanent « Heures sup' » passe ça à <b>75 %</b> et <b>72 heures</b>.": "The permanent bonus “Overtime” raises that to <b>75%</b> and <b>72 hours</b>.", "À ton retour (après 2 minutes ou plus), une <b>fenêtre</b> te résume ce que les pigeons ont ramassé.": "When you come back (after 2 minutes or more), a <b>window</b> sums up what the pigeons collected.", "Sauvegarde": "Saving", "Le jeu sauvegarde <b>tout seul</b> dans ton navigateur.": "The game saves <b>by itself</b> in your browser.", "En haut à droite : <b>💾 Sauvegarder</b> crée un fichier de secours, <b>📂 Charger</b> le relit, <b>↺ Reset</b> efface tout (avec confirmation).": "Top right: <b>💾 Save</b> creates a backup file, <b>📂 Load</b> reads it back, <b>↺ Reset</b> erases everything (with confirmation).", "Si ta partie disparaît quand tu rouvres le fichier, lance le jeu avec <b>lancer.py</b> (dossier js-html) ou utilise 💾 avant de fermer.": "If your game disappears when you reopen the file, launch the game with <b>lancer.py</b> (js-html folder) or use 💾 before closing.", "Réglages": "Settings", "La page <b>Options</b> (menu) règle les <b>volumes</b> (effets sonores et ambiance), le <b>fond animé</b> et les <b>effets</b>.": "The <b>Options</b> page (menu) sets the <b>volumes</b> (sound effects and ambience), the <b>animated background</b> and the <b>effects</b>.", "Le <b>mode économie</b> coupe tout ce qui consomme : utile sur un vieux téléphone ou pour ménager la batterie.": "<b>Power-saving mode</b> turns off everything that uses resources: useful on an old phone or to save battery.", "🎄 Mode Noël": "🎄 Christmas mode", "Le bouton <b>🎄 Noël</b> (en haut à droite) ajoute des <b>flocons</b>, des <b>sapins</b>, une <b>guirlande</b> et des couleurs de fête.": "The <b>🎄 Christmas</b> button (top right) adds <b>snowflakes</b>, <b>fir trees</b>, a <b>garland</b> and festive colors.", "Il s'active tout seul en <b>décembre</b> et jusqu'au 6 janvier. Tu peux le couper ou le remettre quand tu veux.": "It turns on by itself in <b>December</b> and until January 6. You can turn it off or back on whenever you like.", "Le <b>Père Noël</b> 🎅 passe de temps en temps : clique dessus pour un cadeau de miettes. Il y a aussi 4 <b>succès de Noël</b>.": "<b>Santa Claus</b> 🎅 drops by from time to time: click him for a gift of crumbs. There are also 4 <b>Christmas achievements</b>.", "La page <b>Bestiaire</b> collectionne les <b>espèces de pigeons</b> que tu croises : certaines en jouant, d'autres en attrapant des événements.": "The <b>Bestiary</b> page collects the <b>pigeon species</b> you come across: some by playing, others by catching events.", "Aucune récompense : c'est de la pure collection. Les espèces non trouvées affichent un indice.": "No reward: it is pure collection. Species you have not found show a hint.", "Les succès": "Achievements", "La page <b>Succès</b> liste tout ce que tu peux accomplir, avec une barre de progression. Les <b>secrets</b> restent cachés jusqu'à ce que tu les trouves.": "The <b>Achievements</b> page lists everything you can accomplish, with a progress bar. <b>Secrets</b> stay hidden until you find them.", "Chaque succès te donne une <b>récompense</b> : un paquet de miettes et <b>+0,5 % de production pour toujours</b> (les secrets donnent aussi une plume dorée).": "Each achievement gives you a <b>reward</b>: a pack of crumbs and <b>+0.5% production forever</b> (secrets also give a golden feather).", "Comment dépenser tes miettes intelligemment.": "How to spend your crumbs wisely.", "Les objets": "Items", "Chaque objet produit un certain nombre de miettes <b>par seconde</b>. Plus tu en as, plus ça produit.": "Each item produces a certain number of crumbs <b>per second</b>. The more you have, the more it produces.", "Le « <b>×4</b> » à côté du nom, c'est le nombre que tu possèdes.": "The “<b>×4</b>” next to the name is the number you own.", "Le prix augmente de <b>15 %</b> à chaque exemplaire acheté.": "The price goes up by <b>15%</b> with each copy bought.", "Les gants de boulanger": "Baker's gloves", "Ils ne produisent rien tout seuls : chaque paire ajoute <b>+0,2 miette par clic</b>.": "They produce nothing on their own: each pair adds <b>+0.2 crumb per click</b>.", "En plus, chaque clic rapporte <b>1 % de ta production par seconde</b> : cliquer reste utile tard dans la partie.": "On top of that, each click earns <b>1% of your production per second</b>: clicking stays useful late in the game.", "Les paliers (page « Améliorations »)": "Tiers (“Upgrades” page)", "Quand tu possèdes <b>10, 25, 50 puis 100</b> exemplaires d'un objet, tu peux acheter un palier qui <b>double sa production</b>.": "When you own <b>10, 25, 50 then 100</b> copies of an item, you can buy a tier that <b>doubles its production</b>.", "Maximum : 4 paliers par objet, soit <b>×16</b>.": "Maximum: 4 tiers per item, i.e. <b>×16</b>.", "Une pastille dans le menu indique combien de paliers tu peux acheter maintenant.": "A badge in the menu shows how many tiers you can buy right now.", "Les paliers repartent à zéro quand tu renais (sauf avec le bonus « Paliers héréditaires »).": "Tiers reset to zero when you are reborn (except with the “Inherited tiers” bonus).", "Les objets verrouillés": "Locked items", "Certains objets (🔒 sous la boutique) n'apparaissent qu'après une <b>renaissance</b>. Ils sont plus chers et bien plus puissants.": "Some items (🔒 under the shop) only appear after a <b>rebirth</b>. They are pricier and much more powerful.", "Astuce : divise le prix d'un objet par ce qu'il produit pour savoir en combien de secondes il se rembourse. Les paliers sont presque toujours une très bonne affaire.": "Tip: divide an item's price by what it produces to know how many seconds it takes to pay for itself. Tiers are almost always a very good deal.", "De petits visiteurs qui traversent l'écran. Clique vite !": "Little visitors crossing the screen. Click fast!", "Un événement apparaît dans la zone de la baguette et <b>traverse l'écran</b> en quelques secondes.": "An event appears in the baguette area and <b>crosses the screen</b> in a few seconds.", "<b>Clique dessus avant qu'il disparaisse</b> pour toucher sa récompense.": "<b>Click it before it disappears</b> to get its reward.", "Ils n'apparaissent que sur la page <b>Clicker</b>, quand le jeu est visible.": "They only appear on the <b>Clicker</b> page, when the game is visible.", "La liste": "The list", "Comment en avoir plus (ou moins à gérer)": "How to get more of them (or fewer to deal with)", "<b>🧲 Aimant à événements</b> : 30 % plus souvent.": "<b>🧲 Event magnet</b>: 30% more often.", "<b>🕊️ Appeau à pigeons dorés</b> : pigeons dorés deux fois plus souvent.": "<b>🕊️ Golden pigeon lure</b>: golden pigeons twice as often.", "<b>🐈 Chat apprivoisé</b> : les chats ne volent plus rien.": "<b>🐈 Tamed cat</b>: cats no longer steal anything.", "<b>🤖 Pigeon concierge</b> : attrape les événements à ta place.": "<b>🤖 Concierge pigeon</b>: catches events for you.", "Ces bonus s'achètent avec des plumes dorées sur la page Renaissance.": "These bonuses are bought with golden feathers on the Rebirth page.", "Ce qui rend ta production de plus en plus grosse.": "What makes your production bigger and bigger.", "C'est quoi ?": "What is it?", "Un multiplicateur dit « combien de fois plus ». <b>×2</b> = le double, <b>×1,5</b> = la moitié en plus.": "A multiplier says “how many times more”. <b>×2</b> = double, <b>×1.5</b> = half as much again.", "Les multiplicateurs <b>se multiplient entre eux</b> : ×2 et ×3 donnent ×6.": "Multipliers <b>multiply with each other</b>: ×2 and ×3 give ×6.", "Les tiens, en direct": "Yours, live", "Un exemple": "An example", "Tu as <b>10 plumes</b> (×1,3), tu es à la <b>renaissance 2</b> (×1,5) et tu as acheté <b>un palier</b> sur tes mamies (×2).": "You have <b>10 feathers</b> (×1.3), you are at <b>rebirth 2</b> (×1.5) and you bought <b>one tier</b> on your grannies (×2).", "Tes mamies produisent <b>1,3 × 1,5 × 2 = ×3,9</b> leur production de base.": "Your grannies produce <b>1.3 × 1.5 × 2 = ×3.9</b> their base production.", "Astuce : les plumes et les ères s'appliquent à <b>tout</b>. Les paliers ne s'appliquent qu'à <b>un seul objet</b>.": "Tip: feathers and eras apply to <b>everything</b>. Tiers only apply to <b>a single item</b>.", "Recommencer pour aller beaucoup plus loin.": "Start over to go much further.", "Renaître, c'est quoi ?": "What is rebirth?", "Tu <b>recommences à zéro</b> et tu gagnes des <b>plumes dorées</b> 🪶 qui restent pour toujours.": "You <b>start over from zero</b> and earn <b>golden feathers</b> 🪶 that stay forever.", "Tu passes aussi à l'<b>ère suivante</b> : multiplicateurs, nouveaux objets, nouveaux événements et nouveaux bonus.": "You also move on to the <b>next era</b>: multipliers, new items, new events and new bonuses.", "Quand peut-on renaître ?": "When can you be reborn?", "Quand tu as <b>gagné</b> assez de miettes <b>dans la partie en cours</b> (pas celles que tu as en stock). La page Renaissance affiche ta progression.": "When you have <b>earned</b> enough crumbs <b>in the current run</b> (not the ones you have in stock). The Rebirth page shows your progress.", "Le bouton demande une <b>confirmation</b> avant de tout remettre à zéro.": "The button asks for a <b>confirmation</b> before resetting everything.", "Combien de plumes ?": "How many feathers?", "Plumes gagnées = <b>racine carrée</b> de (miettes gagnées ÷ objectif), arrondie vers le bas.": "Feathers earned = <b>square root</b> of (crumbs earned ÷ goal), rounded down.", "Avec un objectif de 10 M : <b>10 M → 1 plume · 40 M → 2 · 90 M → 3 · 1 Md → 10</b>.": "With a goal of 10 M: <b>10 M → 1 feather · 40 M → 2 · 90 M → 3 · 1 B → 10</b>.", "Attendre rapporte plus de plumes, mais de moins en moins vite.": "Waiting earns more feathers, but more and more slowly.", "Chaque plume donne <b>+3 % de production et de clics</b> et peut être <b>dépensée</b> dans un bonus permanent (elle compte quand même pour le +3 %).": "Each feather gives <b>+3% production and clicks</b> and can be <b>spent</b> on a permanent bonus (it still counts for the +3%).", "Ce qui reste, ce qui repart": "What stays, what resets", "<b>Tu gardes</b> : succès, plumes, bonus permanents, statistiques.": "<b>You keep</b>: achievements, feathers, permanent bonuses, statistics.", "<b>Tu perds</b> : miettes, objets, paliers (sauf « Paliers héréditaires »). « Garde-manger » conserve 10 % de tes miettes, « Départ en fanfare » t'en offre 5 000.": "<b>You lose</b>: crumbs, items, tiers (except “Inherited tiers”). “Pantry” keeps 10% of your crumbs, “Fanfare start” gives you 5,000.", "🎯 Défis": "🎯 Challenges", "Sur la page Renaissance, choisis un <b>défi</b> : à ta prochaine renaissance, ta nouvelle partie se joue avec une <b>contrainte</b> (sans gants, sans paliers, sans clics, ou 50 exemplaires maximum par objet).": "On the Rebirth page, pick a <b>challenge</b>: at your next rebirth, your new run is played with a <b>constraint</b> (no gloves, no tiers, no clicks, or 50 copies maximum per item).", "Atteins l'objectif de renaissance en la respectant : <b>+2 plumes dorées</b> la première fois, pour chacun des 4 défis. Ensuite, tu peux les refaire pour le plaisir.": "Reach the rebirth goal while respecting it: <b>+2 golden feathers</b> the first time, for each of the 4 challenges. After that, you can redo them for fun.", "Tu peux <b>abandonner</b> un défi en cours quand tu veux : tu ne perds rien.": "You can <b>give up</b> a challenge in progress whenever you want: you lose nothing.", "⭐ Ascension": "⭐ Ascension", "À partir de la <b>renaissance 6</b>, la page Renaissance propose l'<b>Ascension</b> : un second prestige, facultatif.": "From <b>rebirth 6</b> on, the Rebirth page offers the <b>Ascension</b>: an optional second prestige.", "Tu gagnes des <b>étoiles</b> (racine carrée de tes plumes, 3 minimum) : chacune donne <b>+50 % de production et de clics</b> pour toujours. Plus tu attends, plus tu en gagnes.": "You earn <b>stars</b> (square root of your feathers, 3 minimum): each gives <b>+50% production and clicks</b> forever. The longer you wait, the more you earn.", "Tu <b>perds</b> : renaissances, plumes, bonus permanents, miettes, objets, paliers. Tu <b>gardes</b> : succès, bestiaire, skins, défis réussis, étoiles et statistiques.": "You <b>lose</b>: rebirths, feathers, permanent bonuses, crumbs, items, tiers. You <b>keep</b>: achievements, bestiary, skins, completed challenges, stars and statistics.", "Le bouton demande une <b>confirmation</b>. Rien ne se déclenche tout seul.": "The button asks for a <b>confirmation</b>. Nothing happens on its own.", "Les 6 ères": "The 6 eras", "Après la renaissance 6, tu peux continuer : chaque renaissance donne toujours des plumes, avec un objectif 64 fois plus grand. Pour suivre ta progression : page <a href=\"#renaissance\" style=\"color:var(--accent)\">Renaissance</a>.": "After rebirth 6, you can keep going: each rebirth still gives feathers, with a goal 64 times bigger. To follow your progress: <a href=\"#renaissance\" style=\"color:var(--accent)\">Rebirth</a> page.", "Conseil : au début, renais dès que tu atteins l'objectif. Plus tard, attends d'avoir 2 ou 3 plumes à gagner si ta production ralentit.": "Advice: at the start, be reborn as soon as you reach the goal. Later, wait until you have 2 or 3 feathers to earn if your production slows down.", "miettes ramassées": "crumbs collected", "Merci les pigeons": "Thanks, pigeons", "Jeu ouvert ailleurs": "Game open elsewhere", "Ta partie est ouverte dans un autre onglet. Pour ne pas écraser ta progression, celui-ci est en pause.": "Your game is open in another tab. To avoid overwriting your progress, this one is paused.", "Jouer ici": "Play here", " ! Touche pour y aller.": "! Tap to go.", " % quand tu n’es pas là": "% when you are away", " (actif)": " (active)", " (en plus des plumes)</li>": " (on top of feathers)</li>", " (tu en as ": " (you have ", " : ": ": ", " Nécessite ": " Requires ", " Renaissance ": " Rebirth ", " Sûr ?": " Sure?", " ascension": " ascension", " autres": " more", " miette par seconde": " crumb per second", " miettes": " crumbs", " miettes !": " crumbs!", " miettes dans une même partie</p><ul><li>Production ×": " crumbs in a single run</p><ul><li>Production ×", " miettes de bonus": " bonus crumbs", " miettes gagnées dans cette partie.": " crumbs earned in this run.", " miettes par seconde": " crumbs per second", " miettes · production +": " crumbs · production +", " miettes · production +0,5 % pour toujours": " crumbs · production +0.5% forever", " miettes.": " crumbs.", " nouvelles espèces au bestiaire !": " new species in the bestiary!", " objet(s)": " item(s)", " objet(s) à débloquer en renaissant (voir la page Renaissance).": " item(s) to unlock by being reborn (see the Rebirth page).", " palier(s)": " tier(s)", " par clic": " per click", " par clic et par paire": " per click and per pair", " plume(s) dorée(s)": " golden feather(s)", " plume(s) dorée(s) et passage à la renaissance ": " golden feather(s) and move on to rebirth ", " plume(s) gagnée(s) (×": " feather(s) earned (×", " renaissance(s) · ": " rebirth(s) · ", " succès débloqués !</b>": " achievements unlocked!</b>", " succès)": " achievements)", " · +1 plume dorée": " · +1 golden feather", " · Défi « ": " · Challenge “", " · clics ×": " · clicks ×", " · défi en cours : ": " · challenge in progress: ", " · défi « ": " · challenge “", " · palier ": " · tier ", " · palier max": " · max tier", " · production ×": " · production ×", " · skin ": " · skin ", " · total +": " · total +", " · valeur des clics ×": " · click value ×", " » ": "” ", " » réussi": "” completed", " étoile": " star", " ⭐ (total ": " ⭐ (total ", " ⭐, production et clics ×": " ⭐, production and clicks ×", ") · production totale ×": ") · total production ×", "). Plus tu attends, plus tu gagnes d'étoiles.": "). The longer you wait, the more stars you earn.", "). Tu repars de la renaissance 0, sans plumes ni bonus permanents. Tu gardes succès, bestiaire, skins, défis réussis et étoiles.": "). You restart from rebirth 0, without feathers or permanent bonuses. You keep achievements, bestiary, skins, completed challenges and stars.", "+0,2 miette par clic. Très professionnel.": "+0.2 crumb per click. Very professional.", "+0,5 % de production par succès débloqué": "+0.5% production per unlocked achievement", "+1 minute de production.": "+1 minute of production.", "+2 minutes de production et un cadeau.": "+2 minutes of production and a gift.", "+3 % de production et de clics par plume": "+3% production and clicks per feather", "+5 minutes de production.": "+5 minutes of production.", "+50 % de production et de clics par étoile (Ascension)": "+50% production and clicks per star (Ascension)", ", et font la sieste au-delà de ": ", and take a nap beyond ", ". Tu repars de zéro.": ". You start over from zero.", "/s chacun": "/s each", "1 000 000 milliards de miettes.": "1 quadrillion crumbs.", "1 000 miettes par seconde.": "1,000 crumbs per second.", "1 000 miettes récoltées.": "1,000 crumbs collected.", "1 000 milliards de miettes par seconde.": "1 trillion crumbs per second.", "1 miette par seconde.": "1 crumb per second.", "1 milliard de miettes. Le CAC 40 appelle.": "1 billion crumbs. The stock exchange is calling.", "1 milliard de milliards de miettes.": "1 quintillion crumbs.", "1 million de miettes par seconde.": "1 million crumbs per second.", "10 000 clics. Un médecin t'attend.": "10,000 clicks. A doctor is waiting for you.", "10 000 miettes par seconde.": "10,000 crumbs per second.", "10 000 miettes.": "10,000 crumbs.", "10 chats ont festoyé à tes frais.": "10 cats feasted at your expense.", "10 exemplaires. Les pigeons commencent à s'inquiéter.": "10 copies. The pigeons are starting to worry.", "10 milliards de miettes par seconde.": "10 billion crumbs per second.", "10 millions de miettes.": "10 million crumbs.", "10 paliers achetés.": "10 tiers bought.", "10 pigeons dorés attrapés.": "10 golden pigeons caught.", "10 plumes dorées gagnées.": "10 golden feathers earned.", "10 renaissances.": "10 rebirths.", "10 événements attrapés.": "10 events caught.", "100 000 miettes par seconde.": "100,000 crumbs per second.", "100 améliorations achetées.": "100 upgrades bought.", "100 clics. Pense à t'étirer.": "100 clicks. Remember to stretch.", "100 miettes par seconde.": "100 crumbs per second.", "100 millions de miettes par seconde.": "100 million crumbs per second.", "100 millions. La France entière a du pain.": "100 million. All of France has bread.", "2 000 clics. Le pain tremble.": "2,000 clicks. The bread trembles.", "20 chats repoussés.": "20 cats chased away.", "200 000 clics. Respect.": "200,000 clicks. Respect.", "25 améliorations achetées.": "25 upgrades bought.", "25 paliers achetés.": "25 tiers bought.", "25 pigeons dorés attrapés.": "25 golden pigeons caught.", "3 boulangers en grève. Plus de pain nulle part.": "3 bakers on strike. No bread anywhere.", "3 renaissances.": "3 rebirths.", "40 paliers achetés dans la même partie (il y en a 72 en tout).": "40 tiers bought in the same run (there are 72 in total).", "40 événements attrapés.": "40 events caught.", "5 chats repoussés.": "5 cats chased away.", "50 000 clics. Les pigeons t'élèvent un autel.": "50,000 clicks. The pigeons are building you a shrine.", "50 améliorations achetées.": "50 upgrades bought.", "50 exemplaires maximum de chaque objet.": "50 copies maximum of each item.", "50 plumes dorées gagnées.": "50 golden feathers earned.", "500 clics. Ton doigt a pris du muscle.": "500 clicks. Your finger has built muscle.", "60 000 miettes : une rue porte ton nom.": "60,000 crumbs: a street bears your name.", "<b>🏅 Succès débloqué !</b>": "<b>🏅 Achievement unlocked!</b>", "<div class=\"a\"><b>🔒 ???</b><small>Succès secret</small></div>": "<div class=\"a\"><b>🔒 ???</b><small>Secret achievement</small></div>", "<li>Nouveaux événements : ": "<li>New events: ", "<p class=\"sub2\">Au-delà de la renaissance 6, les ères ne changent plus mais chaque renaissance te rapporte toujours des plumes (+3 % chacune), avec un objectif toujours 64 fois plus grand.</p>": "<p class=\"sub2\">Beyond rebirth 6, eras no longer change but each rebirth still earns you feathers (+3% each), with a goal that is always 64 times bigger.</p>", "<p>Les autres événements arrivent toutes les 2 à 4 min (un au hasard parmi ceux que tu as débloqués, les plus anciens étant deux fois plus fréquents) et durent 8 s. Les malus (🚇 🌧️) se désamorcent en un clic ; ignorés, ils ralentissent un peu ta production.</p>": "<p>The other events arrive every 2 to 4 min (a random one among those you have unlocked, the older ones being twice as frequent) and last 8 s. Setbacks (🚇 🌧️) are defused with one click; if ignored, they slow your production down a little.</p>", "A pris l'averse de plein fouet. En parle encore.": "Took the downpour head-on. Still talks about it.", "A tout vu, tout mangé. Surtout la pluie de miettes.": "Has seen everything, eaten everything. Especially the crumb rain.", "A un visa spatial et aucune idée de comment.": "Has a space visa and no idea how.", "Abandonner ?": "Give up?", "Absent depuis ": "Away for ", "Acheter un bonus permanent.": "Buy a permanent bonus.", "Acheter un palier d'amélioration.": "Buy an upgrade tier.", "Achète haut, vend bas, picore la différence.": "Buys high, sells low, pecks the difference.", "Activer le mode Noël.": "Turn on Christmas mode.", "Aimant à événements": "Event magnet", "Allô, ici la Terre": "Hello, this is Earth", "Ancienne sauvegarde convertie : nouvelle économie, partie remise à zéro (succès et plumes conservés).": "Old save converted: new economy, game reset to zero (achievements and feathers kept).", "Apesanteur plumée": "Feathered weightlessness", "Appeau à pigeons dorés": "Golden pigeon lure", "Armée de pigeons": "Pigeon army", "Ascensions": "Ascensions", "Atteindre la renaissance 4.": "Reach rebirth 4.", "Atteindre la renaissance 6.": "Reach rebirth 6.", "Attrape 5 miettes en 5 secondes : +15 s de production chacune, +45 s si tu les as toutes.": "Catch 5 crumbs in 5 seconds: +15 s of production each, +45 s if you get them all.", "Attrape le Père Noël.": "Catch Santa Claus.", "Attrape les 5 miettes d'une pluie de miettes.": "Catch all 5 crumbs of a crumb rain.", "Attrape un pigeon doré.": "Catch a golden pigeon.", "Attrape un pigeon voyageur.": "Catch a homing pigeon.", "Attraper le Père Noël 15 fois.": "Catch Santa Claus 15 times.", "Attraper le Père Noël 5 fois.": "Catch Santa Claus 5 times.", "Attraper le Père Noël.": "Catch Santa Claus.", "Attraper le pigeon doré": "Catch the golden pigeon", "Attraper un pigeon doré.": "Catch a golden pigeon.", "Attraper un événement de renaissance.": "Catch a rebirth event.", "Attraper une miette": "Catch a crumb", "Au bout de l'univers": "To the end of the universe", "Au pas de l'oie. Enfin, du pigeon.": "Goose-stepping. Well, pigeon-stepping.", "Au-delà": "Beyond", "Au-delà des nuages": "Above the clouds", "Au-delà des étoiles": "Beyond the Stars", "Averse sur Paris": "Downpour over Paris", "Bagel": "Bagel", "Baguette XXL": "XXL Baguette", "Baguette arc-en-ciel": "Rainbow baguette", "Baguette de cristal": "Crystal baguette", "Baguette dorée": "Golden baguette", "Bienvenue à Paris": "Welcome to Paris", "Biset commun": "Common rock dove", "Bon investissement": "Good investment", "Bonus acheté !": "Bonus bought!", "Boulanger en grève": "Baker on strike", "Boulangerie nationale": "National bakery", "Boutique": "Shop", "Bretzel": "Pretzel", "Brille un peu trop pour un oiseau de gouttière.": "Shines a bit too much for a gutter bird.", "Cadeau !": "Gift!", "Café à 9 €, croissant offert aux pigeons : la terrasse crie au scandale.": "Coffee at €9, croissant free for the pigeons: the café terrace cries scandal.", "Ce navigateur ne garde pas la sauvegarde automatique : utilise « Sauvegarder dans un fichier ».": "This browser does not keep the automatic save: use “Save to a file”.", "Cent milliards d'étoiles, autant de perchoirs.": "A hundred billion stars, as many perches.", "Chaque renaissance commence avec 5 000 miettes.": "Each rebirth starts with 5,000 crumbs.", "Chaque étoile : +50 % de production et de clics, pour toujours. Bonus actuel : ×": "Each star: +50% production and clicks, forever. Current bonus: ×", "Chasser le chat": "Chase the cat", "Chasseur d'or": "Gold hunter", "Chat": "Cat", "Chat affamé": "Hungry cat", "Chat apprivoisé": "Tamed cat", "Chat gourmand": "Greedy cat", "Chat repoussé": "Cat chased away", "Chat repoussé ! +": "Cat chased away! +", "Chats": "Cats", "Chats qui ont mangé tes miettes": "Cats that ate your crumbs", "Chats repoussés": "Cats chased away", "Chaîne de magasins": "Store chain", "Chef de projet": "Project manager", "Cherche la Tour Eiffel, nourrit tout le monde.": "Looks for the Eiffel Tower, feeds everyone.", "Ciel et Terre": "Heaven and Earth", "Clics": "Clicks", "Clics ×10 pendant 60 s": "Clicks ×10 for 60 s", "Clics ×10 pendant 60 s.": "Clicks ×10 for 60 s.", "Clics ×2 (bonus permanent)": "Clicks ×2 (permanent bonus)", "Clique entre minuit et 5 h du matin.": "Click between midnight and 5 a.m.", "Clique sur la baguette. Les pigeons feront le reste.": "Click the baguette. The pigeons will do the rest.", "Clique vite pour l'éclaircie (+20 s de production), sinon −30 % de production pendant 20 s.": "Click fast for the sunny spell (+20 s of production), otherwise −30% production for 20 s.", "Clique vite pour la désamorcer (+20 s de production), sinon −25 % de production pendant 30 s.": "Click fast to defuse it (+20 s of production), otherwise −25% production for 30 s.", "Cliquer entre minuit et 5 h du matin.": "Click between midnight and 5 a.m.", "Collectionneur": "Collector", "Colombier de quartier": "Neighborhood dovecote", "Colombin": "Stock dove", "Comète de miettes": "Crumb comet", "Comète mondaine": "Socialite comet", "Confirmer : tout recommencer pour +": "Confirm: start everything over for +", "Conquérant": "Conqueror", "Couper le son. Les pigeons roucoulent déjà assez.": "Mute the sound. The pigeons coo enough already.", "Couronne impériale": "Imperial crown", "Crampe à l'index": "Trigger-finger cramp", "Croissant": "Croissant", "Curieux": "Curious", "Cycle de vie": "Circle of life", "Dans 12 univers sur 10, un pigeon te regarde en ce moment même.": "In 12 universes out of 10, a pigeon is looking at you right now.", "Dans chaque univers, une baguette et un pigeon.": "In every universe, a baguette and a pigeon.", "Des pigeons du monde entier demandent comment postuler chez toi.": "Pigeons from all over the world ask how to apply to work for you.", "Des pigeons en apesanteur. Ils adorent.": "Pigeons in zero gravity. They love it.", "Disponible": "Available", "Dix mamies, un seul banc : la mairie enquête sur un trafic de pain sec.": "Ten grannies, one bench: the town hall is investigating a dry-bread racket.", "Dix touristes perdus forment un groupe. Ils ont aussi perdu leur guide.": "Ten lost tourists form a group. They have also lost their guide.", "Doigt légendaire": "Legendary finger", "Doigts de fée": "Fairy fingers", "Dompteur de chats": "Cat tamer", "Doré à point": "Golden brown", "Dès le début": "From the start", "Débloque": "Unlocks", "Débloque tous les autres succès.": "Unlock all the other achievements.", "Débloqué": "Unlocked", "Défis réussis": "Challenges completed", "Départ en fanfare": "Fanfare start", "Désamorce une grève du métro.": "Defuse a metro strike.", "Effet": "Effect", "Elle roucoule en stéréo. Les chats la détestent.": "Coos in stereo. Cats hate her.", "Empire aviaire": "Avian empire", "Espèces de pigeons découvertes": "Pigeon species discovered", "Fais ton premier clic.": "Make your first click.", "Fichier de sauvegarde illisible.": "Unreadable save file.", "Frénésie ! Production ×5 pendant 20 secondes": "Frenzy! Production ×5 for 20 seconds", "Galaxie plumée": "Feathered galaxy", "Gants de boulanger": "Baker's gloves", "Garde à vous": "Attention!", "Garde-manger": "Pantry", "Gentrification aviaire": "Avian gentrification", "Gravité réglée sur les ailes.": "Gravity set to wingspan.", "Gros panier": "Big basket", "Gros, lent, très sûr de lui. Mange pour trois.": "Big, slow, very sure of himself. Eats for three.", "Grève des boulangers : la file des pigeons s'étend jusqu'à la Seine.": "Baker strike: the pigeon queue stretches all the way to the Seine.", "Grève du métro": "Metro strike", "Grève désamorcée ! +": "Strike defused! +", "Hausse des loyers : les pigeons exigent un perchoir plus grand.": "Rent increase: the pigeons demand a bigger perch.", "Heures sup'": "Overtime", "Hors ligne : 72 h au lieu de 24 h, à 75 % au lieu de 50 %.": "Offline: 72 h instead of 24 h, at 75% instead of 50%.", "Hyperproduction": "Hyperproduction", "Il achète haut, vend bas, picore la différence.": "He buys high, sells low, pecks the difference.", "Il est tard. Même les pigeons dorment, sauf toi.": "It is late. Even the pigeons are asleep, except you.", "Il te faut au moins 9 plumes dorées pour t'élever (tu en as ": "You need at least 9 golden feathers to ascend (you have ", "Immobile et fière": "Motionless and proud", "Index d'acier": "Steel finger", "Interdit d'acheter des gants de boulanger.": "Not allowed to buy baker's gloves.", "Interdit d'acheter des paliers d'amélioration.": "Not allowed to buy upgrade tiers.", "Jette tout le stock, par principe.": "Throws out the whole stock, on principle.", "Joyeux Noël": "Merry Christmas", "Joyeux Noël, te revoilà !": "Merry Christmas, you are back!", "Krach à la Bourse de Paris : un pigeon trader a tout vendu contre des graines.": "Crash on the Paris stock exchange: a pigeon trader sold everything for seeds.", "L'Expansion": "The Expansion", "La Conquête": "The Conquest", "La Planète Colombe applique la gravité locale : tout ce qui tombe est une miette.": "Planet Dove applies local gravity: everything that falls is a crumb.", "La Tour Eiffel annonce que 30 % de ses visiteurs sont à plumes.": "The Eiffel Tower announces that 30% of its visitors are feathered.", "La mairie t’appelle. Tu ne décroches pas.": "The town hall is calling you. You do not pick up.", "La mairie vote à l'unanimité l'arrêté « Pigeons : droit de rester ».": "The town hall unanimously passes the decree “Pigeons: right to stay”.", "Le 14 juillet, l'armée de pigeons vole la vedette. Les avions de chasse se vexent.": "On July 14th, the pigeon army steals the show. The fighter jets are offended.", "Le Loup de Wall Street": "The Wolf of Wall Street", "Le Multivers": "The Multiverse", "Le Père Noël confirme que les pigeons sont sur sa liste. Pas celle des méchants.": "Santa confirms that the pigeons are on his list. Not the naughty one.", "Le Réveil": "The Awakening", "Le chat a mangé ": "The cat ate ", "Le classique. Il te juge depuis le début.": "The classic. He has been judging you since the start.", "Le prix de la baguette bat un record. Les pigeons, eux, n'ont pas de budget.": "The price of a baguette hits a record. The pigeons, for their part, have no budget.", "Le roucoulement du matin bientôt classé patrimoine immatériel, en attente de validation.": "The morning cooing soon to be listed as intangible heritage, pending approval.", "Le seul. L'unique. L'Empire, c'est lui.": "The only one. The one and only. The Empire is him.", "Le touriste laisse ": "The tourist leaves ", "Les astronomes comptent les étoiles de la Galaxie plumée. Ils s'arrêtent à 40 milliards, par politesse.": "Astronomers are counting the stars of the Feathered Galaxy. They stop at 40 billion, out of politeness.", "Les boulangers s'inquiètent : un client achète des gants plus vite que du pain.": "Bakers are worried: a customer buys gloves faster than bread.", "Les chats de gouttière dénoncent un « climat d'insécurité aviaire ».": "Gutter cats denounce a “climate of avian insecurity”.", "Les chats du quartier réclament un syndic. Tu es en tête des suspects.": "The neighborhood cats demand a landlord association. You are the prime suspect.", "Les chats ne volent plus tes miettes.": "Cats no longer steal your crumbs.", "Les clics ne rapportent plus rien. Les pigeons font tout.": "Clicks no longer earn anything. The pigeons do everything.", "Les galaxies se plient en deux pour te saluer.": "Galaxies bend in two to salute you.", "Les historiens parlent d'une « renaissance » des pigeons. Ils n'ont pas de dates, seulement des miettes.": "Historians talk about a “rebirth” of the pigeons. They have no dates, only crumbs.", "Les miettes de croissant tombent toutes seules.": "Croissant crumbs fall all by themselves.", "Les miettes sont tombées…": "The crumbs have fallen…", "Les pigeons de la quatrième ère n'écoutent plus que toi et la météo.": "The pigeons of the fourth era listen only to you and the weather.", "Les pigeons dorés viennent deux fois plus souvent.": "Golden pigeons come twice as often.", "Les pigeons ne se souviennent plus de leur maigreur.": "The pigeons no longer remember their skinniness.", "Les pigeons ont fondé une école d'ascension. Les places sont limitées par la gravité.": "The pigeons have founded an ascension school. Places are limited by gravity.", "Les pigeons ont ouvert une ambassade. Elle a un balcon.": "The pigeons have opened an embassy. It has a balcony.", "Les pigeons ont renommé une rue à ton nom. Rue Miette.": "The pigeons have renamed a street after you. Crumb Street.", "Les pigeons ont élu un porte-parole. Il roucoule fort.": "The pigeons have elected a spokesman. He coos loudly.", "Les pigeons s'organisent.": "The pigeons are getting organized.", "Les pigeons s’y posent. Elle ne dit rien.": "Pigeons perch on it. It says nothing.", "Les pigeons travaillent à ": "The pigeons work at ", "Les rues de Paris": "The streets of Paris", "Les voisins du colombier de quartier réclament des bouchons d'oreilles.": "The dovecote neighbors demand earplugs.", "Les événements arrivent 30 % plus souvent.": "Events come 30% more often.", "Les événements sont attrapés automatiquement.": "Events are caught automatically.", "Livraison ! Clics ×10 pendant 60 secondes": "Delivery! Clicks ×10 for 60 seconds", "Livraison de pain": "Bread delivery", "Livraison orbitale, sans frais de port.": "Orbital delivery, free shipping.", "Livre le courrier. N'a jamais lu une seule adresse.": "Delivers the mail. Has never read a single address.", "Lutin en chef": "Head elf", "L’Empire est total. Les baguettes tremblent.": "The Empire is total. The baguettes tremble.", "Mains dans les poches": "Hands in pockets", "Maintenant": "Now", "Mairie capturée": "Captured town hall", "Mamie de compagnie": "Granny companion", "Mamie du banc": "Park-bench granny", "Management agressif.": "Aggressive management.", "Miettes": "Crumbs", "Miettes en stock": "Crumbs in stock", "Miettes gagnées dans cette partie": "Crumbs earned in this run", "Miettes gagnées en tout": "Total crumbs earned", "Miettes par clic": "Crumbs per click", "Miettes par seconde": "Crumbs per second", "Mille milliards": "A trillion", "Milliardaire en mie": "Crumb billionaire", "Million de miettes": "Million crumbs", "Minimaliste": "Minimalist", "Mitraillette à miettes": "Crumb machine gun", "Multinationale": "Multinational", "Multiplicateur de production": "Production multiplier", "Multivers": "Multiverse", "Multivers de pigeons": "Pigeon multiverse", "Météo : pluie de miettes attendue sur toute l'Île-de-France.": "Weather: crumb rain expected across the whole Île-de-France.", "Ne se montre qu'après minuit. Traverse les baguettes.": "Only shows up after midnight. Passes through baguettes.", "Noctambule": "Night owl", "Nouvelle économie ! Partie remise à zéro (succès et plumes conservés)": "New economy! Game reset to zero (achievements and feathers kept)", "Nouvelle économie : ta partie a été remise à zéro (succès, plumes et bonus conservés).": "New economy: your game was reset to zero (achievements, feathers and bonuses kept).", "Objectif": "Goal", "Objets possédés": "Items owned", "Optimisateur": "Optimizer", "Pain de mie": "Sandwich loaf", "Pain pour tous": "Bread for all", "Palier ×2 !": "Tier ×2!", "Paliers": "Tiers", "Paliers achetés": "Tiers bought", "Paliers héréditaires": "Inherited tiers", "Par défaut": "Default", "Parle seule, jette du pain sec.": "Talks to herself, throws dry bread.", "Partout à la fois": "Everywhere at once", "Pas de pain, pas de paix": "No bread, no peace", "Pendant ton absence, les pigeons ont ramassé ": "While you were away, the pigeons collected ", "Perchés": "Perched", "Petite entreprise": "Small business", "Phénix en pantoufles": "Phoenix in slippers", "Pigeon astronaute": "Astronaut pigeon", "Pigeon concierge": "Concierge pigeon", "Pigeon d'honneur": "Honorary pigeon", "Pigeon de Noël": "Christmas pigeon", "Pigeon doré": "Golden pigeon", "Pigeon doré ! +": "Golden pigeon! +", "Pigeon fantôme": "Ghost pigeon", "Pigeon glouton": "Glutton pigeon", "Pigeon gréviste": "Striking pigeon", "Pigeon impérial": "Imperial pigeon", "Pigeon influenceur": "Influencer pigeon", "Pigeon pris la main dans le sapin : il jure qu'il vérifiait les boules.": "Pigeon caught red-handed in the fir tree: it swears it was only checking the baubles.", "Pigeon ramier": "Wood pigeon", "Pigeon sur la Lune": "Pigeon on the Moon", "Pigeon trader": "Trader pigeon", "Pigeon trempé": "Soaked pigeon", "Pigeon voyageur": "Homing pigeon", "Pigeons dorés attrapés": "Golden pigeons caught", "Planète Colombe": "Planet Dove", "Pluie de miettes": "Crumb rain", "Plumage doré": "Golden plumage", "Plumes dorées gagnées": "Golden feathers earned", "Plumes dépensées": "Feathers spent", "Plumes × ère × succès × étoiles × bonus": "Feathers × era × achievements × stars × bonus", "Plus longue absence": "Longest absence", "Plus personne ne comprend comment ça marche.": "Nobody understands how it works anymore.", "Plus que de grains de sable": "More than grains of sand", "Poignet de fer": "Iron wrist", "Porte un bonnet. En est très fier.": "Wears a hat. Very proud of it.", "Possède 10 mamies du banc.": "Own 10 park-bench grannies.", "Possède un pigeon sur la Lune.": "Own a pigeon on the Moon.", "Possède un pigeon trader.": "Own a trader pigeon.", "Premier festin": "First feast", "Premier palier": "First tier", "Première miette": "First crumb", "Prix −20 % pendant 60 s": "Prices −20% for 60 s", "Prix −20 % pendant 60 s.": "Prices −20% for 60 s.", "Production": "Production", "Production ×1,25 à ×6 · clics ×2 à ×8": "Production ×1.25 to ×6 · clicks ×2 to ×8", "Production ×16. Rien de plus à optimiser.": "Production ×16. Nothing left to optimize.", "Production ×2 (bonus permanent)": "Production ×2 (permanent bonus)", "Production ×2 supplémentaire.": "Extra production ×2.", "Production ×5 pendant 20 s": "Production ×5 for 20 s", "Production −25 % (30 s) ou −30 % (20 s) si tu ignores l'événement": "Production −25% (30 s) or −30% (20 s) if you ignore the event", "Profite d'une éclaircie après une averse.": "Make the most of a clear spell after a downpour.", "Père Noël": "Santa Claus", "Pères Noël attrapés": "Santas caught", "Quadrillionnaire": "Quadrillionaire", "Record place de la Mairie : 400 pigeons posés sur une statue, zéro réaction.": "Record at Town Hall Square: 400 pigeons perched on a statue, zero reaction.", "Renaissance ": "Rebirth ", "Renaissances": "Rebirths", "Renaître maintenant : +": "Be reborn now: +", "Renaître une première fois.": "Be reborn for the first time.", "Repousse 5 chats.": "Chase away 5 cats.", "Retrouvailles": "Reunion", "Revenir après plus d'une heure d'absence.": "Come back after more than an hour away.", "Roi des plumes": "King of feathers", "Rue Miette": "Crumb Street", "Récolte 1 000 miettes.": "Collect 1,000 crumbs.", "Réseau d'événements": "Event network", "S'élever maintenant : +": "Ascend now: +", "Sablé de Noël": "Christmas shortbread", "Sans gants": "No gloves", "Sans paliers": "No tiers", "Satellite à miettes": "Crumb satellite", "Sauvegarde illisible : copie de secours gardée": "Unreadable save: backup copy kept", "Secrets": "Secrets", "Ses abonnés sont tous des pigeons.": "Its followers are all pigeons.", "Silence radio": "Radio silence", "Soldes ! Tout est à −20 % pendant 60 secondes": "Sale! Everything is −20% for 60 seconds", "Soldes de printemps": "Spring sale", "Source": "Source", "Spécial Noël": "Christmas Special", "Station orbitale": "Orbital station", "Statue de la place": "Town-square statue", "Succès débloqués": "Achievements unlocked", "Syndicat des boulangers": "Bakers' union", "Syndiqué. Ne vole plus que les jours fériés.": "Unionized. Only flies on public holidays.", "Ta sauvegarde était illisible : partie remise à zéro. Une copie du fichier abîmé est gardée dans le navigateur (clé ": "Your save was unreadable: game reset to zero. A copy of the damaged file is kept in the browser (key ", "Ta souris a demandé un congé.": "Your mouse has asked for time off.", "Te revoilà !": "You are back!", "Temps de jeu": "Play time", "Tendinite honorable": "Honorable tendinitis", "Terraformeur": "Terraformer", "Terrasse de café": "Café terrace", "Terreur des gouttières": "Terror of the gutters", "Tes clics rapportent deux fois plus.": "Your clicks earn twice as much.", "Tes paliers d'amélioration survivent aux renaissances.": "Your upgrade tiers survive rebirths.", "Timide. Habite un trou dans le mur de la mamie.": "Shy. Lives in a hole in the granny's wall.", "Total": "Total", "Tour Eiffel": "Eiffel Tower", "Touriste généreux": "Generous tourist", "Touriste perdu": "Lost tourist", "Touriste, mon ami": "Tourist, my friend", "Tourterelle": "Turtle dove", "Tous les autres succès débloqués. Respect.": "All the other achievements unlocked. Respect.", "Tout au maximum": "Maxed out", "Tout déplier": "Expand all", "Tout replier": "Collapse all", "Toutes attrapées ! +": "All caught! +", "Toutes les 1 min 30 à 3 min, pendant 6 s. Clique : +30 s de production. Sinon il mange 3 % de tes miettes.": "Every 1 min 30 to 3 min, for 6 s. Click: +30 s of production. Otherwise it eats 3% of your crumbs.", "Toutes les 2 à 5 min, pendant 8 s. Clique : frénésie (production ×5 pendant 20 s) ou des miettes (90 s de production).": "Every 2 to 5 min, for 8 s. Click: frenzy (production ×5 for 20 s) or crumbs (90 s of production).", "Trois pigeons ont créé une association. Elle a déjà un trésorier.": "Three pigeons have founded an association. It already has a treasurer.", "Trois pigeons. Ils ont déjà un groupe WhatsApp.": "Three pigeons. They already have a WhatsApp group.", "Tu as plus de pigeons que Paris n’a de touristes.": "You have more pigeons than Paris has tourists.", "Tu gardes 10 % de tes miettes en renaissant.": "You keep 10% of your crumbs when being reborn.", "Un arrêté interdit de chasser les pigeons. Évidemment.": "A decree bans hunting pigeons. Of course.", "Un billion de miettes. Les pigeons n'y croient pas.": "A trillion crumbs. The pigeons cannot believe it.", "Un café, des miettes": "A coffee, some crumbs", "Un chat a fui. Les pigeons te vénèrent.": "A cat ran away. The pigeons worship you.", "Un chat a mangé tes miettes. Il avait faim.": "A cat ate your crumbs. It was hungry.", "Un chat nie avoir mangé des miettes. Il en a encore sur les moustaches.": "A cat denies eating crumbs. It still has some on its whiskers.", "Un chat rôde ! Clique dessus avant qu'il ne vole des miettes.": "A cat is prowling! Click it before it steals crumbs.", "Un clic, un pigeon. C'est le début.": "One click, one pigeon. That's the start.", "Un colis : +45 s de production, parfois +2 minutes.": "A parcel: +45 s of production, sometimes +2 minutes.", "Un million de clics": "A million clicks", "Un monsieur en costume t’observe. C’est un pigeon déguisé.": "A man in a suit is watching you. He is a disguised pigeon.", "Un perchoir de 330 mètres. Vue imprenable.": "A 330-meter perch. Breathtaking view.", "Un petit coup de pouce.": "A little boost.", "Un petit pas pour pigeon": "One small step for pigeon", "Un pigeon doré aperçu : les experts parlent d'un « coup de chance exceptionnel ».": "A golden pigeon spotted: experts speak of an “exceptional stroke of luck”.", "Un pigeon influenceur dépasse le million d'abonnés. Il ne sait pas lire.": "An influencer pigeon passes a million followers. It cannot read.", "Un pigeon par fenêtre. Les voisins râlent.": "One pigeon per window. The neighbors grumble.", "Un pigeon refuse de céder sa place assise dans le métro. Les témoins sont partagés.": "A pigeon refuses to give up its seat on the metro. Witnesses are divided.", "Un pigeon repéré en terrasse : « Je ne fais que passer ».": "A pigeon spotted on a café terrace: “I am only passing through”.", "Un pigeon sur la Lune : « Un petit pas pour moi, un grand pas pour les miettes ».": "A pigeon on the Moon: “One small step for me, one giant leap for crumbs”.", "Un pigeon te regarde. Il a l’air de te juger.": "A pigeon is looking at you. It seems to be judging you.", "Un satellite livre des miettes. Les astronomes sont perplexes.": "A satellite delivers crumbs. Astronomers are puzzled.", "Un satellite à miettes dévie sa route pour éviter un goéland. La NASA est impressionnée.": "A crumb satellite changes course to avoid a seagull. NASA is impressed.", "Un touriste demande son chemin à un pigeon. Le pigeon montre la mauvaise direction, par principe.": "A tourist asks a pigeon for directions. The pigeon points the wrong way, on principle.", "Une comète tombe : +": "A comet falls: +", "Une mamie du banc jure que les pigeons lui répondent. Ils sont d'accord avec elle.": "A park-bench granny swears the pigeons answer her. They agree with her.", "Une planète porte ton nom. Elle sent la baguette.": "A planet bears your name. It smells of baguette.", "Usine à croissants": "Croissant factory", "Visa spatial obtenu. Personne ne sait comment.": "Space visa obtained. Nobody knows how.", "Visiter la page des succès.": "Visit the achievements page.", "Vitesse lumière": "Light speed", "Voie lactée au lait": "Milky Way with milk", "actif ✅": "active ✅", "bonus ": "bonus ", "déjà réussi": "already completed", "inactif": "inactive", "miette sur 5 attrapée": "crumb out of 5 caught", "miettes sur 5 attrapées": "crumbs out of 5 caught", "plume dorée": "golden feather", "plumes dorées": "golden feathers", "plus de 30 jours": "over 30 days", "prod ×": "prod ×", "production ×": "production ×", "réussi à la renaissance : +2 plumes en bonus": "completed at rebirth: +2 feathers as a bonus", "À bord de la station orbitale, les pigeons flottent. Ils ne se plaignent pas, ils roucoulent.": "On board the orbital station, the pigeons float. They do not complain, they coo.", "Ça buzz": "It's buzzing", "Ça se remplit": "It is filling up", "Ça tourne tout seul": "Running on its own", "Ère ": "Era ", "Ères parallèles": "Parallel eras", "Éclaircie ! +": "Sunny spell! +", "Élu à vie": "Elected for life", "Équipé": "Equipped", "Étoiles": "Stars", "Étude : 9 Parisiens sur 10 détestent les pigeons, mais les nourrissent en cachette.": "Study: 9 out of 10 Parisians hate pigeons, but feed them in secret.", "Événement": "Event", "Événements": "Events", "Événements de renaissance attrapés": "Rebirth events caught", "×2 par palier sur un objet (max ×16)": "×2 per tier on an item (max ×16)", "événement ": "event ", "⏳ Prévu": "⏳ Planned", "⚙️ Production": "⚙️ Production", "✅ Débloqué": "✅ Unlocked", "✅ Réussi": "✅ Completed", "✉️ Le pigeon voyageur livre ": "✉️ The homing pigeon delivers ", "✨ Frénésie": "✨ Frenzy", "✨ Frénésie ×5 : ": "✨ Frenzy ×5: ", "⬆️ Paliers": "⬆️ Tiers", "⭐ Ascension ! +": "⭐ Ascension! +", "⭐ Étoiles": "⭐ Stars", "⭐ Étoiles ×": "⭐ Stars ×", "🌍 Ère": "🌍 Era", "🌱 Cette partie": "🌱 This run", "🎁 Chaque succès : un paquet de miettes + 0,5 % de production pour toujours (les secrets donnent aussi une plume dorée). Bonus actuel : ×": "🎁 Each achievement: a pack of crumbs + 0.5% production forever (secrets also give a golden feather). Current bonus: ×", "🎄 Joyeux Noël !": "🎄 Merry Christmas!", "🎅 Le Père Noël te laisse ": "🎅 Santa Claus leaves you ", "🎯 Défi : ": "🎯 Challenge: ", "🎯 En cours": "🎯 In progress", "🏷️ Soldes": "🏷️ Sale", "🐌 Production −": "🐌 Production −", "🐦 Nouvelle espèce : ": "🐦 New species: ", "🔒 Disponible dès la renaissance 6 (le Multivers). Tu perdras renaissances, plumes, bonus permanents, miettes, objets et paliers ; tu garderas succès, bestiaire, skins, défis réussis et étoiles.": "🔒 Available from rebirth 6 (the Multiverse). You will lose rebirths, feathers, permanent bonuses, crumbs, items and tiers; you will keep achievements, bestiary, skins, completed challenges and stars.", "🔒 Renaissance ": "🔒 Rebirth ", "🔒 Succès secret": "🔒 Secret achievement", "🔱 Ères parallèles": "🔱 Parallel eras", "🚇 Grève du métro : production −25 % pendant 30 secondes": "🚇 Metro strike: production −25% for 30 seconds", "🚇 Grève · 🌧️ Averse": "🚇 Strike · 🌧️ Downpour", "🚚 Livraison de pain": "🚚 Bread delivery", "🥖 Baguette XXL": "🥖 XXL Baguette", "🥖 Depuis le début": "🥖 Since the start", "🪶 Plumes dorées": "🪶 Golden feathers", "🪶 Production ×": "🪶 Production ×", "🪶 Renaissance ": "🪶 Rebirth ", "🪶 Renaissance prête : +": "🪶 Rebirth ready: +", "Hotte pleine": "Full sack", " : gros colis !": ": big parcel!", "🌧️ Averse : production −30 % pendant 20 secondes": "🌧️ Downpour: production −30% for 20 seconds", "</h3><p class=\"req\">Objectif : ": "</h3><p class=\"req\">Goal: ", "<li>Nouveaux objets : ": "<li>New items: ", "<li>Nouveau bonus permanent : ": "<li>New permanent bonus: ", " · 1 clic = ": " · 1 click = ", "Prochaine renaissance : ": "Next rebirth: ", " : +2 plumes !": ": +2 feathers!", "🚚 Clics ×10 : ": "🚚 Clicks ×10: ", "🏷️ Soldes −20 % : ": "🏷️ Sale −20%: ", " !": "!", " ! ": "! ", " ! +": "! +", " % : ": "%: ", " ⭐ ?": " ⭐?", " 🪶 ?": " 🪶?", " %": "%", " %)": "%)", " %) · +": "%) · +"});
+function trStatic(col) {
+  if (LANG !== 'en' && !col) return;
+  const INL = {B:1, I:1, EM:1, STRONG:1, SMALL:1, SPAN:1, A:1, BR:1, CODE:1}, SID = {rebirth:1, 'aw-ok':1, 'lk-ok':1, 'lk-title':1, ascend:1};
+  const norm = h => h.replace(/\s+/g, ' ').trim();
+  const leaf = e => { if (!/[A-Za-zÀ-ÿ]{2}/.test(e.textContent) || e.querySelector('[id]')) return false; for (const c of e.querySelectorAll('*')) if (!INL[c.tagName]) return false; return true; };
+  const walk = e => {
+    const tg = e.tagName;
+    if (tg === 'SCRIPT' || tg === 'STYLE' || tg === 'svg' || tg === 'SVG' || e.classList.contains('langbtn')) return;
+    ['aria-label', 'title'].forEach(a => { const v = e.getAttribute(a); if (v) { if (col) col.push(v); else e.setAttribute(a, tr(v)); } });
+    if ((!e.id || SID[e.id]) && leaf(e)) {
+      const m = e.innerHTML.match(/^(\s*)([\s\S]*?)(\s*)$/);
+      if (col) col.push(norm(m[2])); else e.innerHTML = m[1] + tr(norm(m[2])) + m[3];
+      return;
+    }
+    for (const c of e.children) walk(c);
+  };
+  if (col) col.push(document.title); else { document.documentElement.lang = 'en'; document.title = tr(document.title); }
+  walk(document.body);
+  if (!col) { const st = document.createElement('style'); st.textContent = '.xmas .brand span:last-child::after{content:" – Christmas Special"}'; document.head.appendChild(st); }
+}
+trStatic(window.__COLLECT);
 const UPS = [
-  {id:'gants', ic:'🧤', name:'Gants de boulanger', desc:'+0,2 miette par clic. Très professionnel.', base:30, click:1},
-  {id:'mamie', ic:'👵', name:'Mamie du banc', desc:'Parle seule, jette du pain sec.', base:15, cps:0.13},
-  {id:'touriste', ic:'🧳', name:'Touriste perdu', desc:'Cherche la Tour Eiffel, nourrit tout le monde.', base:120, cps:0.715},
-  {id:'terrasse', ic:'☕', name:'Terrasse de café', desc:'Les miettes de croissant tombent toutes seules.', base:700, cps:2.73},
-  {id:'greve', ic:'🪧', name:'Boulanger en grève', desc:'Jette tout le stock, par principe.', base:3500, cps:8.58},
-  {id:'statue', ic:'🗿', name:'Statue de la place', desc:'Les pigeons s\u2019y posent. Elle ne dit rien.', base:18000, cps:27.3},
-  {id:'tour', ic:'🗼', name:'Tour Eiffel', desc:'Un perchoir de 330 mètres. Vue imprenable.', base:100000, cps:92.3},
-  {id:'influ', ic:'📱', name:'Pigeon influenceur', desc:'Ses abonnés sont tous des pigeons.', base:500000, cps:286},
-  {id:'mairie', ic:'🏛️', name:'Mairie capturée', desc:'Un arrêté interdit de chasser les pigeons. Évidemment.', base:2500000, cps:897},
-  {id:'lune', ic:'🌙', name:'Pigeon sur la Lune', desc:'Visa spatial obtenu. Personne ne sait comment.', base:15000000, cps:3380},
-  {id:'colombier', ic:'🏠', name:'Colombier de quartier', desc:"Un pigeon par fenêtre. Les voisins râlent.", base:80000000, cps:11400, r:1},
-  {id:'trader', ic:'📈', name:'Pigeon trader', desc:"Il achète haut, vend bas, picore la différence.", base:500000000, cps:46200, r:1},
-  {id:'armee', ic:'🎖️', name:'Armée de pigeons', desc:"Au pas de l'oie. Enfin, du pigeon.", base:3000000000, cps:172000, r:2},
-  {id:'satellite', ic:'🛰️', name:'Satellite à miettes', desc:"Livraison orbitale, sans frais de port.", base:20000000000, cps:738000, r:2},
-  {id:'station', ic:'🚀', name:'Station orbitale', desc:"Des pigeons en apesanteur. Ils adorent.", base:150000000000, cps:3510000, r:3},
-  {id:'planete', ic:'🪐', name:'Planète Colombe', desc:"Gravité réglée sur les ailes.", base:1000000000000, cps:15100000, r:3},
-  {id:'galaxie', ic:'🌌', name:'Galaxie plumée', desc:"Cent milliards d'étoiles, autant de perchoirs.", base:8000000000000, cps:78000000, r:4},
-  {id:'multivers', ic:'♾️', name:'Multivers de pigeons', desc:"Dans chaque univers, une baguette et un pigeon.", base:60000000000000, cps:373000000, r:5}
+  {id:'gants', ic:'🧤', name:tr('Gants de boulanger'), desc:tr('+0,2 miette par clic. Très professionnel.'), base:30, click:1},
+  {id:'mamie', ic:'👵', name:tr('Mamie du banc'), desc:tr('Parle seule, jette du pain sec.'), base:15, cps:0.13},
+  {id:'touriste', ic:'🧳', name:tr('Touriste perdu'), desc:tr('Cherche la Tour Eiffel, nourrit tout le monde.'), base:120, cps:0.715},
+  {id:'terrasse', ic:'☕', name:tr('Terrasse de café'), desc:tr('Les miettes de croissant tombent toutes seules.'), base:700, cps:2.73},
+  {id:'greve', ic:'🪧', name:tr('Boulanger en grève'), desc:tr('Jette tout le stock, par principe.'), base:3500, cps:8.58},
+  {id:'statue', ic:'🗿', name:tr('Statue de la place'), desc:tr('Les pigeons s\u2019y posent. Elle ne dit rien.'), base:18000, cps:27.3},
+  {id:'tour', ic:'🗼', name:tr('Tour Eiffel'), desc:tr('Un perchoir de 330 mètres. Vue imprenable.'), base:100000, cps:92.3},
+  {id:'influ', ic:'📱', name:tr('Pigeon influenceur'), desc:tr('Ses abonnés sont tous des pigeons.'), base:500000, cps:286},
+  {id:'mairie', ic:'🏛️', name:tr('Mairie capturée'), desc:tr('Un arrêté interdit de chasser les pigeons. Évidemment.'), base:2500000, cps:897},
+  {id:'lune', ic:'🌙', name:tr('Pigeon sur la Lune'), desc:tr('Visa spatial obtenu. Personne ne sait comment.'), base:15000000, cps:3380},
+  {id:'colombier', ic:'🏠', name:tr('Colombier de quartier'), desc:tr("Un pigeon par fenêtre. Les voisins râlent."), base:80000000, cps:11400, r:1},
+  {id:'trader', ic:'📈', name:tr('Pigeon trader'), desc:tr("Il achète haut, vend bas, picore la différence."), base:500000000, cps:46200, r:1},
+  {id:'armee', ic:'🎖️', name:tr('Armée de pigeons'), desc:tr("Au pas de l'oie. Enfin, du pigeon."), base:3000000000, cps:172000, r:2},
+  {id:'satellite', ic:'🛰️', name:tr('Satellite à miettes'), desc:tr("Livraison orbitale, sans frais de port."), base:20000000000, cps:738000, r:2},
+  {id:'station', ic:'🚀', name:tr('Station orbitale'), desc:tr("Des pigeons en apesanteur. Ils adorent."), base:150000000000, cps:3510000, r:3},
+  {id:'planete', ic:'🪐', name:tr('Planète Colombe'), desc:tr("Gravité réglée sur les ailes."), base:1000000000000, cps:15100000, r:3},
+  {id:'galaxie', ic:'🌌', name:tr('Galaxie plumée'), desc:tr("Cent milliards d'étoiles, autant de perchoirs."), base:8000000000000, cps:78000000, r:4},
+  {id:'multivers', ic:'♾️', name:tr('Multivers de pigeons'), desc:tr("Dans chaque univers, une baguette et un pigeon."), base:60000000000000, cps:373000000, r:5}
 ];
 const MSGS = [
-  [0,'Clique sur la baguette. Les pigeons feront le reste.'],
-  [20,'Un pigeon te regarde. Il a l\u2019air de te juger.'],
-  [100,'Trois pigeons. Ils ont déjà un groupe WhatsApp.'],
-  [500,'Un monsieur en costume t\u2019observe. C\u2019est un pigeon déguisé.'],
-  [2500,'La mairie t\u2019appelle. Tu ne décroches pas.'],
-  [12000,'Les pigeons ont élu un porte-parole. Il roucoule fort.'],
-  [60000,'Les pigeons ont renommé une rue à ton nom. Rue Miette.'],
-  [300000,'Tu as plus de pigeons que Paris n\u2019a de touristes.'],
-  [2000000,'L\u2019Empire est total. Les baguettes tremblent.'],
-  [3e8,'Les pigeons ont ouvert une ambassade. Elle a un balcon.'], [3e9,'Un satellite livre des miettes. Les astronomes sont perplexes.'], [5e10,'Une planète porte ton nom. Elle sent la baguette.'], [1e12,'Les galaxies se plient en deux pour te saluer.']
+  [0,tr('Clique sur la baguette. Les pigeons feront le reste.')],
+  [20,tr('Un pigeon te regarde. Il a l\u2019air de te juger.')],
+  [100,tr('Trois pigeons. Ils ont déjà un groupe WhatsApp.')],
+  [500,tr('Un monsieur en costume t\u2019observe. C\u2019est un pigeon déguisé.')],
+  [2500,tr('La mairie t\u2019appelle. Tu ne décroches pas.')],
+  [12000,tr('Les pigeons ont élu un porte-parole. Il roucoule fort.')],
+  [60000,tr('Les pigeons ont renommé une rue à ton nom. Rue Miette.')],
+  [300000,tr('Tu as plus de pigeons que Paris n\u2019a de touristes.')],
+  [2000000,tr('L\u2019Empire est total. Les baguettes tremblent.')],
+  [3e8,tr('Les pigeons ont ouvert une ambassade. Elle a un balcon.')], [3e9,tr('Un satellite livre des miettes. Les astronomes sont perplexes.')], [5e10,tr('Une planète porte ton nom. Elle sent la baguette.')], [1e12,tr('Les galaxies se plient en deux pour te saluer.')]
 ];
 const SKINS = [
-  {id:'base', ic:'🥖', n:'Baguette', a:null},
-  {id:'croissant', ic:'🥐', n:'Croissant', a:'a2', h:['#fde68a','#fbbf24','#fb923c','#f472b6']},
-  {id:'painmie', ic:'🍞', n:'Pain de mie', a:'a9', h:['#fef3c7','#fde68a','#fdba74','#fcd34d']},
-  {id:'bretzel', ic:'🥨', n:'Bretzel', a:'u2', h:['#a16207','#d97706','#fbbf24','#fde68a']},
-  {id:'bagel', ic:'🥯', n:'Bagel', a:'h3', h:['#fcd34d','#f59e0b','#d97706','#fef3c7']},
-  {id:'doree', ic:'🥖', n:'Baguette dorée', a:'g2', f:'sepia(1) saturate(3) hue-rotate(-8deg) brightness(1.15)', h:['#fde047','#fbbf24','#f59e0b','#fef9c3']},
-  {id:'cristal', ic:'🥖', n:'Baguette de cristal', a:'r7', f:'hue-rotate(170deg) saturate(1.6) brightness(1.2)', h:['#a5f3fc','#67e8f9','#818cf8','#e0e7ff']},
-  {id:'arcenciel', ic:'🥖', n:'Baguette arc-en-ciel', a:'r8', f:'hue-rotate(290deg) saturate(1.8)', h:['#f87171','#fde047','#4ade80','#60a5fa','#c084fc']},
-  {id:'sable', ic:'🍪', n:'Sablé de Noël', a:'x2', h:['#86efac','#f87171','#fde047','#e2e8f0']},
-  {id:'couronne', ic:'👑', n:'Couronne impériale', a:'z1', h:['#fde047','#f59e0b','#f472b6','#c084fc']}
+  {id:'base', ic:'🥖', n:tr('Baguette'), a:null},
+  {id:'croissant', ic:'🥐', n:tr('Croissant'), a:'a2', h:['#fde68a','#fbbf24','#fb923c','#f472b6']},
+  {id:'painmie', ic:'🍞', n:tr('Pain de mie'), a:'a9', h:['#fef3c7','#fde68a','#fdba74','#fcd34d']},
+  {id:'bretzel', ic:'🥨', n:tr('Bretzel'), a:'u2', h:['#a16207','#d97706','#fbbf24','#fde68a']},
+  {id:'bagel', ic:'🥯', n:tr('Bagel'), a:'h3', h:['#fcd34d','#f59e0b','#d97706','#fef3c7']},
+  {id:'doree', ic:'🥖', n:tr('Baguette dorée'), a:'g2', f:'sepia(1) saturate(3) hue-rotate(-8deg) brightness(1.15)', h:['#fde047','#fbbf24','#f59e0b','#fef9c3']},
+  {id:'cristal', ic:'🥖', n:tr('Baguette de cristal'), a:'r7', f:'hue-rotate(170deg) saturate(1.6) brightness(1.2)', h:['#a5f3fc','#67e8f9','#818cf8','#e0e7ff']},
+  {id:'arcenciel', ic:'🥖', n:tr('Baguette arc-en-ciel'), a:'r8', f:'hue-rotate(290deg) saturate(1.8)', h:['#f87171','#fde047','#4ade80','#60a5fa','#c084fc']},
+  {id:'sable', ic:'🍪', n:tr('Sablé de Noël'), a:'x2', h:['#86efac','#f87171','#fde047','#e2e8f0']},
+  {id:'couronne', ic:'👑', n:tr('Couronne impériale'), a:'z1', h:['#fde047','#f59e0b','#f472b6','#c084fc']}
 ];
 const SP = [
-  {id:'biset', n:'Biset commun', d:"Le classique. Il te juge depuis le début.", h:"Fais ton premier clic.", f:'', c:() => S.clicks >= 1},
-  {id:'ramier', n:'Pigeon ramier', d:"Gros, lent, très sûr de lui. Mange pour trois.", h:"Récolte 1 000 miettes.", f:'brightness(.85) saturate(1.3) hue-rotate(-20deg)', c:() => S.total >= 1e3},
-  {id:'colombin', n:'Colombin', d:"Timide. Habite un trou dans le mur de la mamie.", h:"Possède 10 mamies du banc.", f:'brightness(.7) hue-rotate(200deg)', c:() => (S.owned.mamie || 0) >= 10},
-  {id:'tourterelle', n:'Tourterelle', d:"Elle roucoule en stéréo. Les chats la détestent.", h:"Repousse 5 chats.", f:'sepia(.7) saturate(1.5) brightness(1.05)', c:() => S.chats >= 5},
-  {id:'voy', n:'Pigeon voyageur', d:"Livre le courrier. N'a jamais lu une seule adresse.", h:"Attrape un pigeon voyageur.", f:'hue-rotate(140deg) saturate(1.8)', c:null},
-  {id:'glouton', n:'Pigeon glouton', d:"A tout vu, tout mangé. Surtout la pluie de miettes.", h:"Attrape les 5 miettes d'une pluie de miettes.", f:'sepia(1) saturate(2) hue-rotate(-30deg) brightness(.9)', c:null},
-  {id:'dore', n:'Pigeon doré', d:"Brille un peu trop pour un oiseau de gouttière.", h:"Attrape un pigeon doré.", f:'sepia(1) saturate(4) hue-rotate(-12deg) brightness(1.15)', c:() => S.golds >= 1},
-  {id:'metro', n:'Pigeon gréviste', d:"Syndiqué. Ne vole plus que les jours fériés.", h:"Désamorce une grève du métro.", f:'hue-rotate(300deg) saturate(2)', c:null},
-  {id:'pluie', n:'Pigeon trempé', d:"A pris l'averse de plein fouet. En parle encore.", h:"Profite d'une éclaircie après une averse.", f:'brightness(.75) saturate(1.6) hue-rotate(185deg)', c:null},
-  {id:'trader', n:'Pigeon trader', d:"Achète haut, vend bas, picore la différence.", h:"Possède un pigeon trader.", f:'grayscale(1) contrast(1.4)', c:() => (S.owned.trader || 0) >= 1},
-  {id:'astro', n:'Pigeon astronaute', d:"A un visa spatial et aucune idée de comment.", h:"Possède un pigeon sur la Lune.", f:'hue-rotate(80deg) saturate(1.4) brightness(1.2)', c:() => (S.owned.lune || 0) >= 1},
-  {id:'noel', n:'Pigeon de Noël', d:"Porte un bonnet. En est très fier.", h:"Attrape le Père Noël.", f:'hue-rotate(330deg) saturate(2.4)', c:() => (S.santa || 0) >= 1},
-  {id:'fantome', n:'Pigeon fantôme', d:"Ne se montre qu'après minuit. Traverse les baguettes.", h:"Clique entre minuit et 5 h du matin.", f:'brightness(1.5) saturate(.2) opacity(.8)', c:() => !!S.night},
-  {id:'imperial', n:'Pigeon impérial', d:"Le seul. L'unique. L'Empire, c'est lui.", h:"Débloque tous les autres succès.", f:'sepia(1) saturate(3) hue-rotate(250deg) brightness(1.1)', c:() => !!S.ach.z1}
+  {id:'biset', n:tr('Biset commun'), d:tr("Le classique. Il te juge depuis le début."), h:tr("Fais ton premier clic."), f:'', c:() => S.clicks >= 1},
+  {id:'ramier', n:tr('Pigeon ramier'), d:tr("Gros, lent, très sûr de lui. Mange pour trois."), h:tr("Récolte 1 000 miettes."), f:'brightness(.85) saturate(1.3) hue-rotate(-20deg)', c:() => S.total >= 1e3},
+  {id:'colombin', n:tr('Colombin'), d:tr("Timide. Habite un trou dans le mur de la mamie."), h:tr("Possède 10 mamies du banc."), f:'brightness(.7) hue-rotate(200deg)', c:() => (S.owned.mamie || 0) >= 10},
+  {id:'tourterelle', n:tr('Tourterelle'), d:tr("Elle roucoule en stéréo. Les chats la détestent."), h:tr("Repousse 5 chats."), f:'sepia(.7) saturate(1.5) brightness(1.05)', c:() => S.chats >= 5},
+  {id:'voy', n:tr('Pigeon voyageur'), d:tr("Livre le courrier. N'a jamais lu une seule adresse."), h:tr("Attrape un pigeon voyageur."), f:'hue-rotate(140deg) saturate(1.8)', c:null},
+  {id:'glouton', n:tr('Pigeon glouton'), d:tr("A tout vu, tout mangé. Surtout la pluie de miettes."), h:tr("Attrape les 5 miettes d'une pluie de miettes."), f:'sepia(1) saturate(2) hue-rotate(-30deg) brightness(.9)', c:null},
+  {id:'dore', n:tr('Pigeon doré'), d:tr("Brille un peu trop pour un oiseau de gouttière."), h:tr("Attrape un pigeon doré."), f:'sepia(1) saturate(4) hue-rotate(-12deg) brightness(1.15)', c:() => S.golds >= 1},
+  {id:'metro', n:tr('Pigeon gréviste'), d:tr("Syndiqué. Ne vole plus que les jours fériés."), h:tr("Désamorce une grève du métro."), f:'hue-rotate(300deg) saturate(2)', c:null},
+  {id:'pluie', n:tr('Pigeon trempé'), d:tr("A pris l'averse de plein fouet. En parle encore."), h:tr("Profite d'une éclaircie après une averse."), f:'brightness(.75) saturate(1.6) hue-rotate(185deg)', c:null},
+  {id:'trader', n:tr('Pigeon trader'), d:tr("Achète haut, vend bas, picore la différence."), h:tr("Possède un pigeon trader."), f:'grayscale(1) contrast(1.4)', c:() => (S.owned.trader || 0) >= 1},
+  {id:'astro', n:tr('Pigeon astronaute'), d:tr("A un visa spatial et aucune idée de comment."), h:tr("Possède un pigeon sur la Lune."), f:'hue-rotate(80deg) saturate(1.4) brightness(1.2)', c:() => (S.owned.lune || 0) >= 1},
+  {id:'noel', n:tr('Pigeon de Noël'), d:tr("Porte un bonnet. En est très fier."), h:tr("Attrape le Père Noël."), f:'hue-rotate(330deg) saturate(2.4)', c:() => (S.santa || 0) >= 1},
+  {id:'fantome', n:tr('Pigeon fantôme'), d:tr("Ne se montre qu'après minuit. Traverse les baguettes."), h:tr("Clique entre minuit et 5 h du matin."), f:'brightness(1.5) saturate(.2) opacity(.8)', c:() => !!S.night},
+  {id:'imperial', n:tr('Pigeon impérial'), d:tr("Le seul. L'unique. L'Empire, c'est lui."), h:tr("Débloque tous les autres succès."), f:'sepia(1) saturate(3) hue-rotate(250deg) brightness(1.1)', c:() => !!S.ach.z1}
 ];
 const CHAL = [
-  {id:'gants', ic:'🧤', n:'Sans gants', d:"Interdit d'acheter des gants de boulanger."},
-  {id:'paliers', ic:'🚫', n:'Sans paliers', d:"Interdit d'acheter des paliers d'amélioration."},
-  {id:'clics', ic:'🙌', n:'Mains dans les poches', d:"Les clics ne rapportent plus rien. Les pigeons font tout."},
-  {id:'mini', ic:'📦', n:'Minimaliste', d:"50 exemplaires maximum de chaque objet."}
+  {id:'gants', ic:'🧤', n:tr('Sans gants'), d:tr("Interdit d'acheter des gants de boulanger.")},
+  {id:'paliers', ic:'🚫', n:tr('Sans paliers'), d:tr("Interdit d'acheter des paliers d'amélioration.")},
+  {id:'clics', ic:'🙌', n:tr('Mains dans les poches'), d:tr("Les clics ne rapportent plus rien. Les pigeons font tout.")},
+  {id:'mini', ic:'📦', n:tr('Minimaliste'), d:tr("50 exemplaires maximum de chaque objet.")}
 ];
 const chalName = id => (CHAL.find(x => x.id === id) || {}).n || '';
 const chalBlock = u => S.chal === 'gants' && u.id === 'gants';
@@ -687,14 +719,14 @@ function clean() {
 clean();
 S.xmas = xmasEff();
 
-const COMPACT = Intl.NumberFormat('fr-FR', {notation: 'compact', maximumFractionDigits: 2});
-const BIG = [[1e24, 'Qd'], [1e21, 'Trd'], [1e18, 'Tn'], [1e15, 'Brd']];
+const COMPACT = Intl.NumberFormat(LOC, {notation: 'compact', maximumFractionDigits: 2});
+const BIG = LANG === 'en' ? [[1e24, 'Sp'], [1e21, 'Sx'], [1e18, 'Qi'], [1e15, 'Qa']] : [[1e24, 'Qd'], [1e21, 'Trd'], [1e18, 'Tn'], [1e15, 'Brd']];
 function fmt(n) {
   if (!Number.isFinite(n)) return n > 0 ? '∞' : '0';
   const a = Math.abs(n);
-  if (a >= 1e27) { const e = Math.floor(Math.log10(a)); return (n / Math.pow(10, e)).toLocaleString('fr-FR', {maximumFractionDigits: 2}) + ' e' + e; }
-  for (const [v, u] of BIG) if (a >= v) return (n / v).toLocaleString('fr-FR', {maximumSignificantDigits: 3}) + ' ' + u;
-  const r = Math.round(n * 10) / 10; return Math.abs(r) < 1000 ? r.toLocaleString('fr-FR') : COMPACT.format(n);
+  if (a >= 1e27) { const e = Math.floor(Math.log10(a)); return (n / Math.pow(10, e)).toLocaleString(LOC, {maximumFractionDigits: 2}) + ' e' + e; }
+  for (const [v, u] of BIG) if (a >= v) return (n / v).toLocaleString(LOC, {maximumSignificantDigits: 3}) + ' ' + u;
+  const r = Math.round(n * 10) / 10; return Math.abs(r) < 1000 ? r.toLocaleString(LOC) : COMPACT.format(n);
 }
 const cost = u => Math.ceil(u.base * Math.pow(1.15, S.owned[u.id] || 0) * (Date.now() < saleEnd ? 0.8 : 1));
 let frenzyEnd = 0, saleEnd = 0, clickEnd = 0, slowEnd = 0, slowMul = 1;
@@ -743,7 +775,7 @@ function updSkins() {
     if (b.disabled !== !ok) b.disabled = !ok;
     const p = String(on); if (b.getAttribute('aria-pressed') !== p) b.setAttribute('aria-pressed', p);
     const a = k.a ? ACH.find(x => x.id === k.a) : null;
-    setT(b.querySelector('small'), on ? 'Équipé' : ok ? (a ? 'Débloqué' : 'Par défaut') : k.a === 'z1' ? '🔒 Succès secret' : '🔒 ' + a.n);
+    setT(b.querySelector('small'), on ? tr('Équipé') : ok ? (a ? tr('Débloqué') : tr('Par défaut')) : k.a === 'z1' ? tr('🔒 Succès secret') : '🔒 ' + a.n);
   });
 }
 const bestN = () => SP.filter(x => S.bestiary[x.id]).length;
@@ -751,12 +783,12 @@ const announce = m => setTimeout(() => toast(m), 1700);
 function discover(id) {
   if (S.bestiary[id]) return;
   const x = SP.find(y => y.id === id); if (!x) return;
-  S.bestiary[id] = true; announce('🐦 Nouvelle espèce : ' + x.n); save();
+  S.bestiary[id] = true; announce(tr('🐦 Nouvelle espèce : ') + x.n); save();
 }
 function checkBestiary() {
   let nw = 0, last = null;
   SP.forEach(x => { if (x.c && !S.bestiary[x.id] && x.c()) { S.bestiary[x.id] = true; nw++; last = x; } });
-  if (nw) { announce(nw === 1 ? '🐦 Nouvelle espèce : ' + last.n : '🐦 ' + nw + ' nouvelles espèces au bestiaire !'); save(); }
+  if (nw) { announce(nw === 1 ? tr('🐦 Nouvelle espèce : ') + last.n : '🐦 ' + nw + tr(' nouvelles espèces au bestiaire !')); save(); }
   setT($('navbest'), bestN() + '/' + SP.length);
 }
 let bestHtml = '';
@@ -802,13 +834,13 @@ function infoTxt(u, n) {
   const m = tp(u.id);
   if (!u.cps) {
     const per = 0.2 * m * plume() * ERA_C[era()] * starM() * (S.perks.p_click ? 2 : 1) * (Date.now() < clickEnd ? 10 : 1);
-    return '👆 +' + fmt(per) + ' par clic et par paire' + (n ? ' · total +' + fmt(per * n) : '');
+    return '👆 +' + fmt(per) + tr(' par clic et par paire') + (n ? tr(' · total +') + fmt(per * n) : '');
   }
   const per = u.cps * m * mult(), tot = per * n, base = cpsBase();
   const pay = per > 0 ? ' · ⏱ ' + dur(unit(u, 0) / per) : '';
-  if (!n) return '⚙️ +' + fmt(per) + '/s chacun' + pay;
+  if (!n) return '⚙️ +' + fmt(per) + tr('/s chacun') + pay;
   const pc = base > 0 ? tot / base * 100 : 0;
-  return '⚙️ ' + fmt(tot) + '/s (' + (pc < 1 ? '<1' : Math.round(pc)) + ' %) · +' + fmt(per) + '/s chacun' + pay;
+  return '⚙️ ' + fmt(tot) + '/s (' + (pc < 1 ? '<1' : Math.round(pc)) + tr(' %) · +') + fmt(per) + tr('/s chacun') + pay;
 }
 function setBuy(v) {
   S.buy = v;
@@ -830,9 +862,9 @@ UPS.forEach(u => {
 function render() {
   applyTheme();
   if (skinApplied !== S.skin) applySkin();
-  setT($('score'), S.score < 1e6 ? Math.floor(S.score).toLocaleString('fr-FR') : fmt(S.score));
+  setT($('score'), S.score < 1e6 ? Math.floor(S.score).toLocaleString(LOC) : fmt(S.score));
   const r = cps();
-  setT($('rate'), fmt(r) + (r >= 2 ? ' miettes par seconde' : ' miette par seconde') + ' · ' + fmt(clickPower()) + ' par clic');
+  setT($('rate'), fmt(r) + (r >= 2 ? tr(' miettes par seconde') : tr(' miette par seconde')) + ' · ' + fmt(clickPower()) + tr(' par clic'));
   UPS.forEach(u => {
     const b = $('up-' + u.id), q = plan(u), n = S.owned[u.id] || 0;
     const hd = (u.r || 0) > S.rebirths, ds = q.n === 0;
@@ -852,107 +884,107 @@ function render() {
   checkBestiary();
 }
 
-const FIRST = {gants:"Doigts de fée", mamie:"Mamie de compagnie", touriste:"Bienvenue à Paris", terrasse:"Un café, des miettes", greve:"Pas de pain, pas de paix", statue:"Immobile et fière", tour:"Perchés", influ:"Ça buzz", mairie:"Élu à vie", lune:"Un petit pas pour pigeon", colombier:"Gentrification aviaire", trader:"Le Loup de Wall Street", armee:"Garde à vous", satellite:"Allô, ici la Terre", station:"Apesanteur plumée", planete:"Terraformeur", galaxie:"Voie lactée au lait", multivers:"Partout à la fois"};
+const FIRST = {gants:tr("Doigts de fée"), mamie:tr("Mamie de compagnie"), touriste:tr("Bienvenue à Paris"), terrasse:tr("Un café, des miettes"), greve:tr("Pas de pain, pas de paix"), statue:tr("Immobile et fière"), tour:tr("Perchés"), influ:tr("Ça buzz"), mairie:tr("Élu à vie"), lune:tr("Un petit pas pour pigeon"), colombier:tr("Gentrification aviaire"), trader:tr("Le Loup de Wall Street"), armee:tr("Garde à vous"), satellite:tr("Allô, ici la Terre"), station:tr("Apesanteur plumée"), planete:tr("Terraformeur"), galaxie:tr("Voie lactée au lait"), multivers:tr("Partout à la fois")};
 const own = id => () => S.owned[id] || 0;
 const nb = () => UPS.reduce((t, u) => t + (S.owned[u.id] || 0), 0);
 const CATS = [
-  {id:'clic', ic:'🥖', n:'Clics', c:'#fbbf24,#f97316'},
-  {id:'miette', ic:'🪙', n:'Miettes', c:'#6ee7b7,#14b8a6'},
-  {id:'prod', ic:'⚙️', n:'Production', c:'#7dd3fc,#6366f1'},
-  {id:'shop', ic:'🏪', n:'Boutique', c:'#f9a8d4,#a855f7'},
-  {id:'chat', ic:'🐈', n:'Chats', c:'#fde68a,#fb7185'},
-  {id:'upg', ic:'⬆️', n:'Paliers', c:'#a7f3d0,#22c55e'},
-  {id:'rena', ic:'🪶', n:'Renaissance', c:'#fde68a,#f59e0b'},
-  {id:'event', ic:'✨', n:'Événements', c:'#fef08a,#eab308'},
-  {id:'xmas', ic:'🎄', n:'Noël', c:'#4ade80,#f87171'},
-  {id:'secret', ic:'🕵️', n:'Secrets', c:'#c4b5fd,#7c3aed'}
+  {id:'clic', ic:'🥖', n:tr('Clics'), c:'#fbbf24,#f97316'},
+  {id:'miette', ic:'🪙', n:tr('Miettes'), c:'#6ee7b7,#14b8a6'},
+  {id:'prod', ic:'⚙️', n:tr('Production'), c:'#7dd3fc,#6366f1'},
+  {id:'shop', ic:'🏪', n:tr('Boutique'), c:'#f9a8d4,#a855f7'},
+  {id:'chat', ic:'🐈', n:tr('Chats'), c:'#fde68a,#fb7185'},
+  {id:'upg', ic:'⬆️', n:tr('Paliers'), c:'#a7f3d0,#22c55e'},
+  {id:'rena', ic:'🪶', n:tr('Renaissance'), c:'#fde68a,#f59e0b'},
+  {id:'event', ic:'✨', n:tr('Événements'), c:'#fef08a,#eab308'},
+  {id:'xmas', ic:'🎄', n:tr('Noël'), c:'#4ade80,#f87171'},
+  {id:'secret', ic:'🕵️', n:tr('Secrets'), c:'#c4b5fd,#7c3aed'}
 ];
 const A = (cat, id, n, d, f, goal) => ({cat, id, n, d, f, goal});
 const clk = () => S.clicks, tot = () => S.total;
 const tiersN = () => Object.values(S.tiers).reduce((a, b) => a + b, 0);
 const ACH = [
-  A('clic','a1',"Première miette","Un clic, un pigeon. C'est le début.",clk,1),
-  A('clic','a2',"Crampe à l'index","100 clics. Pense à t'étirer.",clk,100),
-  A('clic','c3',"Index d'acier","500 clics. Ton doigt a pris du muscle.",clk,500),
-  A('clic','c4',"Mitraillette à miettes","2 000 clics. Le pain tremble.",clk,2000),
-  A('clic','c5',"Tendinite honorable","10 000 clics. Un médecin t'attend.",clk,10000),
-  A('clic','c6',"Doigt légendaire","50 000 clics. Les pigeons t'élèvent un autel.",clk,50000),
-  A('clic','c7',"Poignet de fer","200 000 clics. Respect.",clk,200000),
-  A('clic','c8',"Un million de clics","Ta souris a demandé un congé.",clk,1e6),
-  A('miette','m1',"Premier festin","1 000 miettes récoltées.",tot,1e3),
-  A('miette','m2',"Ça se remplit","10 000 miettes.",tot,1e4),
-  A('miette','a6',"Rue Miette","60 000 miettes : une rue porte ton nom.",tot,6e4),
-  A('miette','a9',"Million de miettes","Les pigeons ne se souviennent plus de leur maigreur.",tot,1e6),
-  A('miette','m5',"Boulangerie nationale","10 millions de miettes.",tot,1e7),
-  A('miette','m6',"Pain pour tous","100 millions. La France entière a du pain.",tot,1e8),
-  A('miette','m7',"Milliardaire en mie","1 milliard de miettes. Le CAC 40 appelle.",tot,1e9),
-  A('miette','m8',"Mille milliards","Un billion de miettes. Les pigeons n'y croient pas.",tot,1e12),
-  A('miette','m9',"Quadrillionnaire","1 000 000 milliards de miettes.",tot,1e15),
-  A('miette','m10',"Plus que de grains de sable","1 milliard de milliards de miettes.",tot,1e18),
-  A('prod','p1',"Ça tourne tout seul","1 miette par seconde.",cpsBase,1),
-  A('prod','p2',"Petite entreprise","100 miettes par seconde.",cpsBase,100),
-  A('prod','p3',"Usine à croissants","1 000 miettes par seconde.",cpsBase,1e3),
-  A('prod','p4',"Multinationale","10 000 miettes par seconde.",cpsBase,1e4),
-  A('prod','p5',"Empire aviaire","100 000 miettes par seconde.",cpsBase,1e5),
-  A('prod','p6',"Au-delà des nuages","1 million de miettes par seconde.",cpsBase,1e6),
-  A('prod','p7',"Hyperproduction","100 millions de miettes par seconde.",cpsBase,1e8),
-  A('prod','p8',"Vitesse lumière","10 milliards de miettes par seconde.",cpsBase,1e10),
-  A('prod','p9',"Au bout de l'univers","1 000 milliards de miettes par seconde.",cpsBase,1e12),
+  A('clic','a1',tr("Première miette"),tr("Un clic, un pigeon. C'est le début."),clk,1),
+  A('clic','a2',tr("Crampe à l'index"),tr("100 clics. Pense à t'étirer."),clk,100),
+  A('clic','c3',tr("Index d'acier"),tr("500 clics. Ton doigt a pris du muscle."),clk,500),
+  A('clic','c4',tr("Mitraillette à miettes"),tr("2 000 clics. Le pain tremble."),clk,2000),
+  A('clic','c5',tr("Tendinite honorable"),tr("10 000 clics. Un médecin t'attend."),clk,10000),
+  A('clic','c6',tr("Doigt légendaire"),tr("50 000 clics. Les pigeons t'élèvent un autel."),clk,50000),
+  A('clic','c7',tr("Poignet de fer"),tr("200 000 clics. Respect."),clk,200000),
+  A('clic','c8',tr("Un million de clics"),tr("Ta souris a demandé un congé."),clk,1e6),
+  A('miette','m1',tr("Premier festin"),tr("1 000 miettes récoltées."),tot,1e3),
+  A('miette','m2',tr("Ça se remplit"),tr("10 000 miettes."),tot,1e4),
+  A('miette','a6',tr("Rue Miette"),tr("60 000 miettes : une rue porte ton nom."),tot,6e4),
+  A('miette','a9',tr("Million de miettes"),tr("Les pigeons ne se souviennent plus de leur maigreur."),tot,1e6),
+  A('miette','m5',tr("Boulangerie nationale"),tr("10 millions de miettes."),tot,1e7),
+  A('miette','m6',tr("Pain pour tous"),tr("100 millions. La France entière a du pain."),tot,1e8),
+  A('miette','m7',tr("Milliardaire en mie"),tr("1 milliard de miettes. Le CAC 40 appelle."),tot,1e9),
+  A('miette','m8',tr("Mille milliards"),tr("Un billion de miettes. Les pigeons n'y croient pas."),tot,1e12),
+  A('miette','m9',tr("Quadrillionnaire"),tr("1 000 000 milliards de miettes."),tot,1e15),
+  A('miette','m10',tr("Plus que de grains de sable"),tr("1 milliard de milliards de miettes."),tot,1e18),
+  A('prod','p1',tr("Ça tourne tout seul"),tr("1 miette par seconde."),cpsBase,1),
+  A('prod','p2',tr("Petite entreprise"),tr("100 miettes par seconde."),cpsBase,100),
+  A('prod','p3',tr("Usine à croissants"),tr("1 000 miettes par seconde."),cpsBase,1e3),
+  A('prod','p4',tr("Multinationale"),tr("10 000 miettes par seconde."),cpsBase,1e4),
+  A('prod','p5',tr("Empire aviaire"),tr("100 000 miettes par seconde."),cpsBase,1e5),
+  A('prod','p6',tr("Au-delà des nuages"),tr("1 million de miettes par seconde."),cpsBase,1e6),
+  A('prod','p7',tr("Hyperproduction"),tr("100 millions de miettes par seconde."),cpsBase,1e8),
+  A('prod','p8',tr("Vitesse lumière"),tr("10 milliards de miettes par seconde."),cpsBase,1e10),
+  A('prod','p9',tr("Au bout de l'univers"),tr("1 000 milliards de miettes par seconde."),cpsBase,1e12),
   ...UPS.map(u => A('shop', {mamie:'a3', tour:'a7'}[u.id] || 'f_' + u.id, FIRST[u.id], u.desc, own(u.id), 1)),
-  ...UPS.map(u => A('shop', 't_' + u.id, u.name + " ×10", "10 exemplaires. Les pigeons commencent à s'inquiéter.", own(u.id), 10)),
-  A('shop','a4',"Syndicat des boulangers","3 boulangers en grève. Plus de pain nulle part.",own('greve'),3),
-  A('shop','a8',"Collectionneur","25 améliorations achetées.",nb,25),
-  A('shop','s3',"Gros panier","50 améliorations achetées.",nb,50),
-  A('shop','s4',"Chaîne de magasins","100 améliorations achetées.",nb,100),
-  A('chat','a5',"Chat repoussé","Un chat a fui. Les pigeons te vénèrent.",() => S.chats,1),
-  A('chat','h2',"Dompteur de chats","5 chats repoussés.",() => S.chats,5),
-  A('chat','h3',"Terreur des gouttières","20 chats repoussés.",() => S.chats,20),
-  A('chat','h4',"Chat affamé","Un chat a mangé tes miettes. Il avait faim.",() => S.lost,1),
-  A('chat','h5',"Chat gourmand","10 chats ont festoyé à tes frais.",() => S.lost,10),
-  A('upg','u1',"Premier palier","Acheter un palier d'amélioration.",tiersN,1),
-  A('upg','u2',"Optimisateur","10 paliers achetés.",tiersN,10),
-  A('upg','u3',"Chef de projet","25 paliers achetés.",tiersN,25),
-  A('upg','u4',"Tout au maximum","40 paliers achetés dans la même partie (il y en a 72 en tout).",tiersN,40),
-  A('rena','r1',"Renaissance","Renaître une première fois.",() => S.rebirths,1),
-  A('rena','r2',"Cycle de vie","3 renaissances.",() => S.rebirths,3),
-  A('rena','r3',"Phénix en pantoufles","10 renaissances.",() => S.rebirths,10),
-  A('rena','r4',"Plumage doré","10 plumes dorées gagnées.",() => S.feathers,10),
-  A('rena','r5',"Roi des plumes","50 plumes dorées gagnées.",() => S.feathers,50),
-  A('rena','r6',"Bon investissement","Acheter un bonus permanent.",() => Object.keys(S.perks).length,1),
-  A('event','g1',"Doré à point","Attraper un pigeon doré.",() => S.golds,1),
-  A('event','g2',"Chasseur d'or","10 pigeons dorés attrapés.",() => S.golds,10),
-  A('event','g3',"Midas","25 pigeons dorés attrapés.",() => S.golds,25),
-  A('rena','r7',"Conquérant","Atteindre la renaissance 4.",() => S.rebirths,4),
-  A('rena','r8',"Multivers","Atteindre la renaissance 6.",() => S.rebirths,6),
-  A('event','e1',"Touriste, mon ami","Attraper un événement de renaissance.",() => S.evts,1),
-  A('event','e2',"Réseau d'événements","10 événements attrapés.",() => S.evts,10),
-  A('event','e3',"Comète mondaine","40 événements attrapés.",() => S.evts,40),
-  A('xmas','x1',"Joyeux Noël","Activer le mode Noël.",() => S.xmas ? 1 : 0,1),
-  A('xmas','x2',"Cadeau !","Attraper le Père Noël.",() => S.santa || 0,1),
-  A('xmas','x3',"Hotte pleine","Attraper le Père Noël 5 fois.",() => S.santa || 0,5),
-  A('xmas','x4',"Lutin en chef","Attraper le Père Noël 15 fois.",() => S.santa || 0,15),
-  A('secret','z2',"Noctambule","Cliquer entre minuit et 5 h du matin.",() => S.night ? 1 : 0,1),
-  A('secret','z3',"Silence radio","Couper le son. Les pigeons roucoulent déjà assez.",() => S.mute ? 1 : 0,1),
-  A('secret','z4',"Retrouvailles","Revenir après plus d'une heure d'absence.",() => (S.offmax || 0) >= 3600 ? 1 : 0,1),
-  A('secret','z5',"Curieux","Visiter la page des succès.",() => S.seen ? 1 : 0,1),
-  A('secret','z1',"Pigeon d'honneur","Tous les autres succès débloqués. Respect.",() => ACH.filter(x => x.id !== 'z1').every(x => S.ach[x.id]) ? 1 : 0,1)
+  ...UPS.map(u => A('shop', 't_' + u.id, u.name + " ×10", tr("10 exemplaires. Les pigeons commencent à s'inquiéter."), own(u.id), 10)),
+  A('shop','a4',tr("Syndicat des boulangers"),tr("3 boulangers en grève. Plus de pain nulle part."),own('greve'),3),
+  A('shop','a8',tr("Collectionneur"),tr("25 améliorations achetées."),nb,25),
+  A('shop','s3',tr("Gros panier"),tr("50 améliorations achetées."),nb,50),
+  A('shop','s4',tr("Chaîne de magasins"),tr("100 améliorations achetées."),nb,100),
+  A('chat','a5',tr("Chat repoussé"),tr("Un chat a fui. Les pigeons te vénèrent."),() => S.chats,1),
+  A('chat','h2',tr("Dompteur de chats"),tr("5 chats repoussés."),() => S.chats,5),
+  A('chat','h3',tr("Terreur des gouttières"),tr("20 chats repoussés."),() => S.chats,20),
+  A('chat','h4',tr("Chat affamé"),tr("Un chat a mangé tes miettes. Il avait faim."),() => S.lost,1),
+  A('chat','h5',tr("Chat gourmand"),tr("10 chats ont festoyé à tes frais."),() => S.lost,10),
+  A('upg','u1',tr("Premier palier"),tr("Acheter un palier d'amélioration."),tiersN,1),
+  A('upg','u2',tr("Optimisateur"),tr("10 paliers achetés."),tiersN,10),
+  A('upg','u3',tr("Chef de projet"),tr("25 paliers achetés."),tiersN,25),
+  A('upg','u4',tr("Tout au maximum"),tr("40 paliers achetés dans la même partie (il y en a 72 en tout)."),tiersN,40),
+  A('rena','r1',tr("Renaissance"),tr("Renaître une première fois."),() => S.rebirths,1),
+  A('rena','r2',tr("Cycle de vie"),tr("3 renaissances."),() => S.rebirths,3),
+  A('rena','r3',tr("Phénix en pantoufles"),tr("10 renaissances."),() => S.rebirths,10),
+  A('rena','r4',tr("Plumage doré"),tr("10 plumes dorées gagnées."),() => S.feathers,10),
+  A('rena','r5',tr("Roi des plumes"),tr("50 plumes dorées gagnées."),() => S.feathers,50),
+  A('rena','r6',tr("Bon investissement"),tr("Acheter un bonus permanent."),() => Object.keys(S.perks).length,1),
+  A('event','g1',tr("Doré à point"),tr("Attraper un pigeon doré."),() => S.golds,1),
+  A('event','g2',tr("Chasseur d'or"),tr("10 pigeons dorés attrapés."),() => S.golds,10),
+  A('event','g3',"Midas",tr("25 pigeons dorés attrapés."),() => S.golds,25),
+  A('rena','r7',tr("Conquérant"),tr("Atteindre la renaissance 4."),() => S.rebirths,4),
+  A('rena','r8',tr("Multivers"),tr("Atteindre la renaissance 6."),() => S.rebirths,6),
+  A('event','e1',tr("Touriste, mon ami"),tr("Attraper un événement de renaissance."),() => S.evts,1),
+  A('event','e2',tr("Réseau d'événements"),tr("10 événements attrapés."),() => S.evts,10),
+  A('event','e3',tr("Comète mondaine"),tr("40 événements attrapés."),() => S.evts,40),
+  A('xmas','x1',tr("Joyeux Noël"),tr("Activer le mode Noël."),() => S.xmas ? 1 : 0,1),
+  A('xmas','x2',tr("Cadeau !"),tr("Attraper le Père Noël."),() => S.santa || 0,1),
+  A('xmas','x3',tr("Hotte pleine"),tr("Attraper le Père Noël 5 fois."),() => S.santa || 0,5),
+  A('xmas','x4',tr("Lutin en chef"),tr("Attraper le Père Noël 15 fois."),() => S.santa || 0,15),
+  A('secret','z2',tr("Noctambule"),tr("Cliquer entre minuit et 5 h du matin."),() => S.night ? 1 : 0,1),
+  A('secret','z3',tr("Silence radio"),tr("Couper le son. Les pigeons roucoulent déjà assez."),() => S.mute ? 1 : 0,1),
+  A('secret','z4',tr("Retrouvailles"),tr("Revenir après plus d'une heure d'absence."),() => (S.offmax || 0) >= 3600 ? 1 : 0,1),
+  A('secret','z5',tr("Curieux"),tr("Visiter la page des succès."),() => S.seen ? 1 : 0,1),
+  A('secret','z1',tr("Pigeon d'honneur"),tr("Tous les autres succès débloqués. Respect."),() => ACH.filter(x => x.id !== 'z1').every(x => S.ach[x.id]) ? 1 : 0,1)
 ];
 let achHtml = '', achOpen = {};
 const achIsOpen = id => achOpen[id] === undefined ? !matchMedia('(max-width:600px)').matches : achOpen[id];
 $('ach').addEventListener('click', e => { const b = e.target.closest('.ch'); if (!b) return; achOpen[b.dataset.c] = b.getAttribute('aria-expanded') !== 'true'; renderAch(); });
 $('ach-all').addEventListener('click', () => { const o = CATS.some(c => !achIsOpen(c.id)); CATS.forEach(c => { achOpen[c.id] = o; }); renderAch(); });
 function renderAch() {
-  setT($('ach-all'), CATS.every(c => achIsOpen(c.id)) ? 'Tout replier' : 'Tout déplier');
+  setT($('ach-all'), CATS.every(c => achIsOpen(c.id)) ? tr('Tout replier') : tr('Tout déplier'));
   const got = ACH.filter(a => S.ach[a.id]).length;
   $('ach-total').textContent = got + ' / ' + ACH.length;
   $('ach-bar').style.width = (100 * got / ACH.length) + '%';
   $('navcount').textContent = got + '/' + ACH.length;
-  $('ach-bonus').textContent = '🎁 Chaque succès : un paquet de miettes + 0,5 % de production pour toujours (les secrets donnent aussi une plume dorée). Bonus actuel : ×' + f2(achB()) + '.';
+  $('ach-bonus').textContent = tr('🎁 Chaque succès : un paquet de miettes + 0,5 % de production pour toujours (les secrets donnent aussi une plume dorée). Bonus actuel : ×') + f2(achB()) + '.';
   const html = CATS.map(c => {
     const l = ACH.filter(a => a.cat === c.id), n = l.filter(a => S.ach[a.id]).length, op = achIsOpen(c.id);
     return '<section class="ct" style="--g:' + c.c + '"><h3><button class="ch" data-c="' + c.id + '" aria-expanded="' + op + '"><span>' + c.ic + ' ' + c.n + '</span><em>' + n + ' / ' + l.length + '<i class="chev">▾</i></em></button></h3><div class="grid"' + (op ? '' : ' hidden') + '>' + l.map(a => {
       if (S.ach[a.id]) return '<div class="a on"><b>🏅 ' + a.n + '</b><small>' + a.d + '</small></div>';
-      if (c.id === 'secret') return '<div class="a"><b>🔒 ???</b><small>Succès secret</small></div>';
+      if (c.id === 'secret') return tr('<div class="a"><b>🔒 ???</b><small>Succès secret</small></div>');
       const cur = Math.min(a.f(), a.goal);
       return '<div class="a"><b>🔒 ' + a.n + '</b><small>' + a.d + '</small><i style="--p:' + (100 * cur / a.goal) + '%"></i><em>' + fmt(cur) + ' / ' + fmt(a.goal) + '</em></div>';
     }).join('') + '</div></section>';
@@ -967,9 +999,9 @@ function checkAch() {
   let nw = false;
   ACH.forEach(a => { if (!S.ach[a.id] && a.f() >= a.goal) { S.ach[a.id] = true; nw = true;
     const g = Math.max(100, cpsBase() * 60); S.score += g; S.total += g;
-    let rw = '+' + fmt(g) + ' miettes · production +0,5 % pour toujours';
-    if (a.cat === 'secret') { S.feathers++; rw += ' · +1 plume dorée'; }
-    const sk = SKINS.find(k => k.a === a.id); if (sk) rw += ' · skin ' + sk.ic + ' ' + sk.n; a.rw = rw; a.g = g; a.pl = a.cat === 'secret' ? 1 : 0; popAch(a); chime(); } });
+    let rw = '+' + fmt(g) + tr(' miettes · production +0,5 % pour toujours');
+    if (a.cat === 'secret') { S.feathers++; rw += tr(' · +1 plume dorée'); }
+    const sk = SKINS.find(k => k.a === a.id); if (sk) rw += tr(' · skin ') + sk.ic + ' ' + sk.n; a.rw = rw; a.g = g; a.pl = a.cat === 'secret' ? 1 : 0; popAch(a); chime(); } });
   if (nw) { renderAch(); save(); }
 }
 const VIEWS = ['clicker', 'paliers', 'renaissance', 'succes', 'bestiaire', 'stats', 'options', 'g-start', 'g-objets', 'g-events', 'g-multi', 'g-eres'];
@@ -1103,7 +1135,7 @@ $('xmas').addEventListener('click', () => {
   if (S.xmas) { if (xmasSeason()) { S.xmasUser = -1; S.xmasYr = seasonKey(); } else S.xmasUser = 0; }
   else S.xmasUser = xmasSeason() ? 0 : 1;
   S.xmas = xmasEff(); setXmas(); checkAch(); save();
-  if (S.xmas) { toast('🎄 Joyeux Noël !'); chime(); }
+  if (S.xmas) { toast(tr('🎄 Joyeux Noël !')); chime(); }
 });
 {
   const gl = document.querySelector('.garland');
@@ -1165,11 +1197,11 @@ function nextPop() {
   const el = $('achpop'), n = l.length;
   if (n === 1) {
     const a = l[0];
-    el.innerHTML = '<b>🏅 Succès débloqué !</b>' + a.n + '<small>' + a.d + '</small>' + (a.rw ? '<small>🎁 ' + a.rw + '</small>' : '');
+    el.innerHTML = tr('<b>🏅 Succès débloqué !</b>') + a.n + '<small>' + a.d + '</small>' + (a.rw ? '<small>🎁 ' + a.rw + '</small>' : '');
   } else {
     const g = l.reduce((t, a) => t + (a.g || 0), 0), pl = l.reduce((t, a) => t + (a.pl || 0), 0);
-    el.innerHTML = '<b>🏅 ' + n + ' succès débloqués !</b>' + l.slice(0, 4).map(a => a.n).join(' · ') + (n > 4 ? ' · +' + (n - 4) + ' autres' : '')
-      + '<small>🎁 +' + fmt(g) + ' miettes · production +' + f2(n * 0.5) + ' %' + (pl ? ' · +' + pl + ' plume' + (pl > 1 ? 's' : '') + ' dorée' + (pl > 1 ? 's' : '') : '') + '</small>';
+    el.innerHTML = '<b>🏅 ' + n + tr(' succès débloqués !</b>') + l.slice(0, 4).map(a => a.n).join(' · ') + (n > 4 ? ' · +' + (n - 4) + tr(' autres') : '')
+      + '<small>🎁 +' + fmt(g) + tr(' miettes · production +') + f2(n * 0.5) + tr(' %') + (pl ? ' · +' + pl + ' ' + (pl > 1 ? tr('plumes dorées') : tr('plume dorée')) : '') + '</small>';
   }
   el.classList.add('show');
   burst(innerWidth / 2, 90, ['🏅', '✨', '⭐'], 14);
@@ -1224,7 +1256,7 @@ function meow() { blip(700, .25, 'sawtooth', .03); setTimeout(() => blip(500, .3
 function run(c) { c.style.setProperty('--w', ($('arena').clientWidth + 70) + 'px'); $('arena').appendChild(c); }
 function chat() {
   const c = document.createElement('button');
-  c.className = 'cat'; c.textContent = '🐈'; c.setAttribute('aria-label', 'Chasser le chat');
+  c.className = 'cat'; c.textContent = '🐈'; c.setAttribute('aria-label', tr('Chasser le chat'));
   c.style.top = (15 + Math.random() * 45) + '%';
   let done = false;
   const end = ok => {
@@ -1233,11 +1265,11 @@ function chat() {
       burst(rc.left + 24, rc.top + 24, ['✨', '🐈', '🪙'], 8);
       const g = Math.max(50, cps() * 30);
       S.score += g; S.total += g; S.chats++;
-      toast('Chat repoussé ! +' + fmt(g) + ' miettes'); chime();
+      toast(tr('Chat repoussé ! +') + fmt(g) + tr(' miettes')); chime();
     } else {
       const l = S.perks.p_cat || view !== 'clicker' ? 0 : Math.floor(S.score * 0.03);
       S.score -= l; if (l > 0) S.lost = (S.lost || 0) + 1;
-      if (l > 0) toast('Le chat a mangé ' + fmt(l) + ' miettes.');
+      if (l > 0) toast(tr('Le chat a mangé ') + fmt(l) + tr(' miettes.'));
     }
     render(); save();
   };
@@ -1246,49 +1278,49 @@ function chat() {
   run(c); meow();
   if (!S.perks.p_cat) flock.classList.add('scared');
   if (S.perks.p_auto) setTimeout(() => c.click(), 1200);
-  toast("Un chat rôde ! Clique dessus avant qu'il ne vole des miettes.");
+  toast(tr("Un chat rôde ! Clique dessus avant qu'il ne vole des miettes."));
 }
 const o_ = id => S.owned[id] || 0;
 const NEWS = [
-  [() => 1, "Météo : pluie de miettes attendue sur toute l'Île-de-France."],
-  [() => 1, "Un pigeon refuse de céder sa place assise dans le métro. Les témoins sont partagés."],
-  [() => 1, "Étude : 9 Parisiens sur 10 détestent les pigeons, mais les nourrissent en cachette."],
-  [() => 1, "Le prix de la baguette bat un record. Les pigeons, eux, n'ont pas de budget."],
-  [() => 1, "Un pigeon repéré en terrasse : « Je ne fais que passer »."],
-  [() => 1, "Hausse des loyers : les pigeons exigent un perchoir plus grand."],
-  [() => 1, "Les chats de gouttière dénoncent un « climat d'insécurité aviaire »."],
-  [() => 1, "Le roucoulement du matin bientôt classé patrimoine immatériel, en attente de validation."],
-  [() => S.total >= 100, "Trois pigeons ont créé une association. Elle a déjà un trésorier."],
-  [() => o_('gants'), "Les boulangers s'inquiètent : un client achète des gants plus vite que du pain."],
-  [() => o_('mamie'), "Une mamie du banc jure que les pigeons lui répondent. Ils sont d'accord avec elle."],
-  [() => o_('mamie') >= 10, "Dix mamies, un seul banc : la mairie enquête sur un trafic de pain sec."],
-  [() => o_('touriste'), "Un touriste demande son chemin à un pigeon. Le pigeon montre la mauvaise direction, par principe."],
-  [() => o_('touriste') >= 10, "Dix touristes perdus forment un groupe. Ils ont aussi perdu leur guide."],
-  [() => o_('terrasse'), "Café à 9 €, croissant offert aux pigeons : la terrasse crie au scandale."],
-  [() => o_('greve'), "Grève des boulangers : la file des pigeons s'étend jusqu'à la Seine."],
-  [() => o_('statue'), "Record place de la Mairie : 400 pigeons posés sur une statue, zéro réaction."],
-  [() => o_('tour'), "La Tour Eiffel annonce que 30 % de ses visiteurs sont à plumes."],
-  [() => o_('influ'), "Un pigeon influenceur dépasse le million d'abonnés. Il ne sait pas lire."],
-  [() => o_('mairie'), "La mairie vote à l'unanimité l'arrêté « Pigeons : droit de rester »."],
-  [() => o_('lune'), "Un pigeon sur la Lune : « Un petit pas pour moi, un grand pas pour les miettes »."],
-  [() => o_('colombier'), "Les voisins du colombier de quartier réclament des bouchons d'oreilles."],
-  [() => o_('trader'), "Krach à la Bourse de Paris : un pigeon trader a tout vendu contre des graines."],
-  [() => o_('armee'), "Le 14 juillet, l'armée de pigeons vole la vedette. Les avions de chasse se vexent."],
-  [() => o_('satellite'), "Un satellite à miettes dévie sa route pour éviter un goéland. La NASA est impressionnée."],
-  [() => o_('station'), "À bord de la station orbitale, les pigeons flottent. Ils ne se plaignent pas, ils roucoulent."],
-  [() => o_('planete'), "La Planète Colombe applique la gravité locale : tout ce qui tombe est une miette."],
-  [() => o_('galaxie'), "Les astronomes comptent les étoiles de la Galaxie plumée. Ils s'arrêtent à 40 milliards, par politesse."],
-  [() => o_('multivers'), "Dans 12 univers sur 10, un pigeon te regarde en ce moment même."],
-  [() => S.rebirths >= 1, "Les historiens parlent d'une « renaissance » des pigeons. Ils n'ont pas de dates, seulement des miettes."],
-  [() => S.asc >= 1, "Les pigeons ont fondé une école d'ascension. Les places sont limitées par la gravité."],
-  [() => S.rebirths >= 3, "Les pigeons de la quatrième ère n'écoutent plus que toi et la météo."],
-  [() => S.golds >= 1, "Un pigeon doré aperçu : les experts parlent d'un « coup de chance exceptionnel »."],
-  [() => S.lost >= 1, "Un chat nie avoir mangé des miettes. Il en a encore sur les moustaches."],
-  [() => S.chats >= 5, "Les chats du quartier réclament un syndic. Tu es en tête des suspects."],
-  [() => S.total >= 1e6, "Des pigeons du monde entier demandent comment postuler chez toi."],
-  [() => S.xmas, "Le Père Noël confirme que les pigeons sont sur sa liste. Pas celle des méchants."],
-  [() => S.xmas, "Pigeon pris la main dans le sapin : il jure qu'il vérifiait les boules."],
-  [() => new Date().getHours() < 5, "Il est tard. Même les pigeons dorment, sauf toi."]
+  [() => 1, tr("Météo : pluie de miettes attendue sur toute l'Île-de-France.")],
+  [() => 1, tr("Un pigeon refuse de céder sa place assise dans le métro. Les témoins sont partagés.")],
+  [() => 1, tr("Étude : 9 Parisiens sur 10 détestent les pigeons, mais les nourrissent en cachette.")],
+  [() => 1, tr("Le prix de la baguette bat un record. Les pigeons, eux, n'ont pas de budget.")],
+  [() => 1, tr("Un pigeon repéré en terrasse : « Je ne fais que passer ».")],
+  [() => 1, tr("Hausse des loyers : les pigeons exigent un perchoir plus grand.")],
+  [() => 1, tr("Les chats de gouttière dénoncent un « climat d'insécurité aviaire ».")],
+  [() => 1, tr("Le roucoulement du matin bientôt classé patrimoine immatériel, en attente de validation.")],
+  [() => S.total >= 100, tr("Trois pigeons ont créé une association. Elle a déjà un trésorier.")],
+  [() => o_('gants'), tr("Les boulangers s'inquiètent : un client achète des gants plus vite que du pain.")],
+  [() => o_('mamie'), tr("Une mamie du banc jure que les pigeons lui répondent. Ils sont d'accord avec elle.")],
+  [() => o_('mamie') >= 10, tr("Dix mamies, un seul banc : la mairie enquête sur un trafic de pain sec.")],
+  [() => o_('touriste'), tr("Un touriste demande son chemin à un pigeon. Le pigeon montre la mauvaise direction, par principe.")],
+  [() => o_('touriste') >= 10, tr("Dix touristes perdus forment un groupe. Ils ont aussi perdu leur guide.")],
+  [() => o_('terrasse'), tr("Café à 9 €, croissant offert aux pigeons : la terrasse crie au scandale.")],
+  [() => o_('greve'), tr("Grève des boulangers : la file des pigeons s'étend jusqu'à la Seine.")],
+  [() => o_('statue'), tr("Record place de la Mairie : 400 pigeons posés sur une statue, zéro réaction.")],
+  [() => o_('tour'), tr("La Tour Eiffel annonce que 30 % de ses visiteurs sont à plumes.")],
+  [() => o_('influ'), tr("Un pigeon influenceur dépasse le million d'abonnés. Il ne sait pas lire.")],
+  [() => o_('mairie'), tr("La mairie vote à l'unanimité l'arrêté « Pigeons : droit de rester ».")],
+  [() => o_('lune'), tr("Un pigeon sur la Lune : « Un petit pas pour moi, un grand pas pour les miettes ».")],
+  [() => o_('colombier'), tr("Les voisins du colombier de quartier réclament des bouchons d'oreilles.")],
+  [() => o_('trader'), tr("Krach à la Bourse de Paris : un pigeon trader a tout vendu contre des graines.")],
+  [() => o_('armee'), tr("Le 14 juillet, l'armée de pigeons vole la vedette. Les avions de chasse se vexent.")],
+  [() => o_('satellite'), tr("Un satellite à miettes dévie sa route pour éviter un goéland. La NASA est impressionnée.")],
+  [() => o_('station'), tr("À bord de la station orbitale, les pigeons flottent. Ils ne se plaignent pas, ils roucoulent.")],
+  [() => o_('planete'), tr("La Planète Colombe applique la gravité locale : tout ce qui tombe est une miette.")],
+  [() => o_('galaxie'), tr("Les astronomes comptent les étoiles de la Galaxie plumée. Ils s'arrêtent à 40 milliards, par politesse.")],
+  [() => o_('multivers'), tr("Dans 12 univers sur 10, un pigeon te regarde en ce moment même.")],
+  [() => S.rebirths >= 1, tr("Les historiens parlent d'une « renaissance » des pigeons. Ils n'ont pas de dates, seulement des miettes.")],
+  [() => S.asc >= 1, tr("Les pigeons ont fondé une école d'ascension. Les places sont limitées par la gravité.")],
+  [() => S.rebirths >= 3, tr("Les pigeons de la quatrième ère n'écoutent plus que toi et la météo.")],
+  [() => S.golds >= 1, tr("Un pigeon doré aperçu : les experts parlent d'un « coup de chance exceptionnel ».")],
+  [() => S.lost >= 1, tr("Un chat nie avoir mangé des miettes. Il en a encore sur les moustaches.")],
+  [() => S.chats >= 5, tr("Les chats du quartier réclament un syndic. Tu es en tête des suspects.")],
+  [() => S.total >= 1e6, tr("Des pigeons du monde entier demandent comment postuler chez toi.")],
+  [() => S.xmas, tr("Le Père Noël confirme que les pigeons sont sur sa liste. Pas celle des méchants.")],
+  [() => S.xmas, tr("Pigeon pris la main dans le sapin : il jure qu'il vérifiait les boules.")],
+  [() => new Date().getHours() < 5, tr("Il est tard. Même les pigeons dorment, sauf toi.")]
 ];
 let newsLast = -1;
 function newsNext(force) {
@@ -1308,47 +1340,47 @@ function planChat() {
   setTimeout(() => { if (!document.hidden && view === 'clicker') chat(); planChat(); }, 90000 + Math.random() * 90000);
 }
 const NEED = [10, 25, 50, 100], TCOST = [200, 2000, 20000, 200000];
-const TDESC = ["Un petit coup de pouce.", "Les pigeons s'organisent.", "Management agressif.", "Plus personne ne comprend comment ça marche."];
+const TDESC = [tr("Un petit coup de pouce."), tr("Les pigeons s'organisent."), tr("Management agressif."), tr("Plus personne ne comprend comment ça marche.")];
 const tierCost = (u, t) => u.base * TCOST[t];
 const PERKS = [
-  {id:'p_click', r:0, ic:'🥖', n:"Baguette XXL", d:"Tes clics rapportent deux fois plus.", c:3},
-  {id:'p_start', r:0, ic:'🎺', n:"Départ en fanfare", d:"Chaque renaissance commence avec 5 000 miettes.", c:2},
-  {id:'p_cat', r:0, ic:'🐈', n:"Chat apprivoisé", d:"Les chats ne volent plus tes miettes.", c:5},
-  {id:'p_gold', r:0, ic:'🕊️', n:"Appeau à pigeons dorés", d:"Les pigeons dorés viennent deux fois plus souvent.", c:6},
-  {id:'p_off', r:0, ic:'🛌', n:"Heures sup'", d:"Hors ligne : 72 h au lieu de 24 h, à 75 % au lieu de 50 %.", c:4},
-  {id:'p_evt', r:1, ic:'🧲', n:"Aimant à événements", d:"Les événements arrivent 30 % plus souvent.", c:5},
-  {id:'p_keep', r:2, ic:'🥫', n:"Garde-manger", d:"Tu gardes 10 % de tes miettes en renaissant.", c:8},
-  {id:'p_tier', r:3, ic:'🧬', n:"Paliers héréditaires", d:"Tes paliers d'amélioration survivent aux renaissances.", c:14},
-  {id:'p_auto', r:4, ic:'🤖', n:"Pigeon concierge", d:"Les événements sont attrapés automatiquement.", c:25},
-  {id:'p_x2', r:5, ic:'🔱', n:"Ères parallèles", d:"Production ×2 supplémentaire.", c:60}
+  {id:'p_click', r:0, ic:'🥖', n:tr("Baguette XXL"), d:tr("Tes clics rapportent deux fois plus."), c:3},
+  {id:'p_start', r:0, ic:'🎺', n:tr("Départ en fanfare"), d:tr("Chaque renaissance commence avec 5 000 miettes."), c:2},
+  {id:'p_cat', r:0, ic:'🐈', n:tr("Chat apprivoisé"), d:tr("Les chats ne volent plus tes miettes."), c:5},
+  {id:'p_gold', r:0, ic:'🕊️', n:tr("Appeau à pigeons dorés"), d:tr("Les pigeons dorés viennent deux fois plus souvent."), c:6},
+  {id:'p_off', r:0, ic:'🛌', n:tr("Heures sup'"), d:tr("Hors ligne : 72 h au lieu de 24 h, à 75 % au lieu de 50 %."), c:4},
+  {id:'p_evt', r:1, ic:'🧲', n:tr("Aimant à événements"), d:tr("Les événements arrivent 30 % plus souvent."), c:5},
+  {id:'p_keep', r:2, ic:'🥫', n:tr("Garde-manger"), d:tr("Tu gardes 10 % de tes miettes en renaissant."), c:8},
+  {id:'p_tier', r:3, ic:'🧬', n:tr("Paliers héréditaires"), d:tr("Tes paliers d'amélioration survivent aux renaissances."), c:14},
+  {id:'p_auto', r:4, ic:'🤖', n:tr("Pigeon concierge"), d:tr("Les événements sont attrapés automatiquement."), c:25},
+  {id:'p_x2', r:5, ic:'🔱', n:tr("Ères parallèles"), d:tr("Production ×2 supplémentaire."), c:60}
 ];
 const avail = () => S.feathers - S.fspent;
 const REQ = n => 1e7 * Math.pow(64, n);
 const rebirthGain = () => Math.floor(Math.sqrt(Math.max(0, S.total - S.runStart) / REQ(S.rebirths)));
-const RBN = ["Le Réveil", "L'Expansion", "La Conquête", "Ciel et Terre", "Au-delà des étoiles", "Le Multivers"];
+const RBN = [tr("Le Réveil"), tr("L'Expansion"), tr("La Conquête"), tr("Ciel et Terre"), tr("Au-delà des étoiles"), tr("Le Multivers")];
 const NEW_EVT = [
-  {id:'tour', r:1, w:2, ic:'🧳', n:"Touriste généreux", d:"+1 minute de production.", f:() => { const g = Math.max(200, cps() * 60); S.score += g; S.total += g; toast('Le touriste laisse ' + fmt(g) + ' miettes !'); }},
-  {id:'livr', r:2, w:2, ic:'🚚', n:"Livraison de pain", d:"Clics ×10 pendant 60 s.", f:() => { clickEnd = Date.now() + 60000; toast('Livraison ! Clics ×10 pendant 60 secondes'); }},
-  {id:'sold', r:3, w:2, ic:'🏷️', n:"Soldes de printemps", d:"Prix −20 % pendant 60 s.", f:() => { saleEnd = Date.now() + 60000; toast('Soldes ! Tout est à −20 % pendant 60 secondes'); }},
-  {id:'come', r:4, w:2, ic:'☄️', n:"Comète de miettes", d:"+5 minutes de production.", f:() => { const g = Math.max(2000, cps() * 300); S.score += g; S.total += g; toast('Une comète tombe : +' + fmt(g) + ' miettes !'); }},
-  {id:'noel', r:0, x:1, w:2, ic:'🎅', n:"Père Noël", d:"+2 minutes de production et un cadeau.", f:() => { const g = Math.max(300, cps() * 120); S.score += g; S.total += g; S.santa = (S.santa || 0) + 1; toast('🎅 Le Père Noël te laisse ' + fmt(g) + ' miettes !'); burst(innerWidth / 2, innerHeight / 2, ['🎁', '⭐', '❄️'], 14); }},
-  {id:'voy', r:0, nc:1, ic:'✉️', n:"Pigeon voyageur", d:"Un colis : +45 s de production, parfois +2 minutes.", f:() => { const big = Math.random() < .3, g = big ? Math.max(400, cps() * 120) : Math.max(150, cps() * 45); S.score += g; S.total += g; toast('✉️ Le pigeon voyageur livre ' + fmt(g) + ' miettes' + (big ? ' : gros colis !' : ' !')); discover('voy'); }},
-  {id:'rain', r:0, nc:1, ic:'🍞', n:"Pluie de miettes", d:"Attrape 5 miettes en 5 secondes : +15 s de production chacune, +45 s si tu les as toutes.", f:() => crumbRain()},
-  {id:'metro', r:1, ic:'🚇', n:"Grève du métro", d:"Clique vite pour la désamorcer (+20 s de production), sinon −25 % de production pendant 30 s.", f:() => { const g = Math.max(100, cps() * 20); S.score += g; S.total += g; toast('Grève désamorcée ! +' + fmt(g) + ' miettes'); discover('metro'); }, m:() => { slowEnd = Date.now() + 30000; slowMul = .75; toast('🚇 Grève du métro : production −25 % pendant 30 secondes'); }},
-  {id:'pluie', r:2, ic:'🌧️', n:"Averse sur Paris", d:"Clique vite pour l'éclaircie (+20 s de production), sinon −30 % de production pendant 20 s.", f:() => { const g = Math.max(100, cps() * 20); S.score += g; S.total += g; toast('Éclaircie ! +' + fmt(g) + ' miettes'); discover('pluie'); }, m:() => { slowEnd = Date.now() + 20000; slowMul = .7; toast('🌧️ Averse : production −30 % pendant 20 secondes'); }}
+  {id:'tour', r:1, w:2, ic:'🧳', n:tr("Touriste généreux"), d:tr("+1 minute de production."), f:() => { const g = Math.max(200, cps() * 60); S.score += g; S.total += g; toast(tr('Le touriste laisse ') + fmt(g) + tr(' miettes !')); }},
+  {id:'livr', r:2, w:2, ic:'🚚', n:tr("Livraison de pain"), d:tr("Clics ×10 pendant 60 s."), f:() => { clickEnd = Date.now() + 60000; toast(tr('Livraison ! Clics ×10 pendant 60 secondes')); }},
+  {id:'sold', r:3, w:2, ic:'🏷️', n:tr("Soldes de printemps"), d:tr("Prix −20 % pendant 60 s."), f:() => { saleEnd = Date.now() + 60000; toast(tr('Soldes ! Tout est à −20 % pendant 60 secondes')); }},
+  {id:'come', r:4, w:2, ic:'☄️', n:tr("Comète de miettes"), d:tr("+5 minutes de production."), f:() => { const g = Math.max(2000, cps() * 300); S.score += g; S.total += g; toast(tr('Une comète tombe : +') + fmt(g) + tr(' miettes !')); }},
+  {id:'noel', r:0, x:1, w:2, ic:'🎅', n:tr("Père Noël"), d:tr("+2 minutes de production et un cadeau."), f:() => { const g = Math.max(300, cps() * 120); S.score += g; S.total += g; S.santa = (S.santa || 0) + 1; toast(tr('🎅 Le Père Noël te laisse ') + fmt(g) + tr(' miettes !')); burst(innerWidth / 2, innerHeight / 2, ['🎁', '⭐', '❄️'], 14); }},
+  {id:'voy', r:0, nc:1, ic:'✉️', n:tr("Pigeon voyageur"), d:tr("Un colis : +45 s de production, parfois +2 minutes."), f:() => { const big = Math.random() < .3, g = big ? Math.max(400, cps() * 120) : Math.max(150, cps() * 45); S.score += g; S.total += g; toast(tr('✉️ Le pigeon voyageur livre ') + fmt(g) + tr(' miettes') + (big ? tr(' : gros colis !') : tr(' !'))); discover('voy'); }},
+  {id:'rain', r:0, nc:1, ic:'🍞', n:tr("Pluie de miettes"), d:tr("Attrape 5 miettes en 5 secondes : +15 s de production chacune, +45 s si tu les as toutes."), f:() => crumbRain()},
+  {id:'metro', r:1, ic:'🚇', n:tr("Grève du métro"), d:tr("Clique vite pour la désamorcer (+20 s de production), sinon −25 % de production pendant 30 s."), f:() => { const g = Math.max(100, cps() * 20); S.score += g; S.total += g; toast(tr('Grève désamorcée ! +') + fmt(g) + tr(' miettes')); discover('metro'); }, m:() => { slowEnd = Date.now() + 30000; slowMul = .75; toast(tr('🚇 Grève du métro : production −25 % pendant 30 secondes')); }},
+  {id:'pluie', r:2, ic:'🌧️', n:tr("Averse sur Paris"), d:tr("Clique vite pour l'éclaircie (+20 s de production), sinon −30 % de production pendant 20 s."), f:() => { const g = Math.max(100, cps() * 20); S.score += g; S.total += g; toast(tr('Éclaircie ! +') + fmt(g) + tr(' miettes')); discover('pluie'); }, m:() => { slowEnd = Date.now() + 20000; slowMul = .7; toast(tr('🌧️ Averse : production −30 % pendant 20 secondes')); }}
 ];
 function crumbRain() {
   const a = $('arena'), els = [];
   let got = 0, timer = 0;
   const fin = () => {
     els.forEach(b => b.remove());
-    if (got === 5) { const g = Math.max(100, cps() * 45); S.score += g; S.total += g; toast('Toutes attrapées ! +' + fmt(g) + ' miettes de bonus'); chime(); discover('glouton'); }
-    else toast(got ? got + ' miette' + (got > 1 ? 's' : '') + ' sur 5 attrapée' + (got > 1 ? 's' : '') : 'Les miettes sont tombées…');
+    if (got === 5) { const g = Math.max(100, cps() * 45); S.score += g; S.total += g; toast(tr('Toutes attrapées ! +') + fmt(g) + tr(' miettes de bonus')); chime(); discover('glouton'); }
+    else toast(got ? got + ' ' + (got > 1 ? tr('miettes sur 5 attrapées') : tr('miette sur 5 attrapée')) : tr('Les miettes sont tombées…'));
     render(); save();
   };
   for (let i = 0; i < 5; i++) {
     const b = document.createElement('button');
-    b.className = 'cr'; b.textContent = '🍞'; b.setAttribute('aria-label', 'Attraper une miette');
+    b.className = 'cr'; b.textContent = '🍞'; b.setAttribute('aria-label', tr('Attraper une miette'));
     b.style.left = (8 + Math.random() * 78) + '%'; b.style.top = (8 + Math.random() * 52) + '%';
     b.addEventListener('click', () => {
       if (!b.isConnected) return;
@@ -1377,7 +1409,7 @@ function evt(id) {
   setTimeout(() => end(false), 8000);
   if (S.perks.p_auto) setTimeout(() => end(true), 1200);
   run(c);
-  toast(e.ic + ' ' + e.n + ' ! ' + e.d);
+  toast(e.ic + ' ' + e.n + tr(' ! ') + e.d);
 }
 function planEvt() {
   setTimeout(() => { if (!document.hidden && view === 'clicker') evt(); planEvt(); }, (S.perks.p_evt ? .7 : 1) * (120000 + Math.random() * 120000));
@@ -1389,42 +1421,42 @@ function renderRoadmap() {
     const items = UPS.filter(u => u.r === k).map(u => u.ic + ' ' + u.name).join(', ');
     const evs = NEW_EVT.filter(e => e.r === k).map(e => e.ic + ' ' + e.n + ' (' + e.d.toLowerCase() + ')').join(', ');
     const pk = PERKS.filter(p => p.r === k).map(p => p.ic + ' ' + p.n).join(', ');
-    return '<div class="era ' + st + '"><h3>' + ic + ' Renaissance ' + k + ' · ' + nm + '</h3><p class="req">Objectif : ' + fmt(REQ(i)) + ' miettes dans une même partie</p><ul><li>Production ×' + f2(ERA_P[k]) + (ERA_C[k] > ERA_C[k - 1] ? ' · valeur des clics ×' + ERA_C[k] : '') + ' (en plus des plumes)</li>'
-      + (items ? '<li>Nouveaux objets : ' + items + '</li>' : '') + (evs ? '<li>Nouveaux événements : ' + evs + '</li>' : '') + (pk ? '<li>Nouveau bonus permanent : ' + pk + '</li>' : '') + '</ul></div>';
-  }).join('') + '<p class="sub2">Au-delà de la renaissance 6, les ères ne changent plus mais chaque renaissance te rapporte toujours des plumes (+3 % chacune), avec un objectif toujours 64 fois plus grand.</p>';
+    return '<div class="era ' + st + '"><h3>' + ic + tr(' Renaissance ') + k + ' · ' + nm + tr('</h3><p class="req">Objectif : ') + fmt(REQ(i)) + tr(' miettes dans une même partie</p><ul><li>Production ×') + f2(ERA_P[k]) + (ERA_C[k] > ERA_C[k - 1] ? tr(' · valeur des clics ×') + ERA_C[k] : '') + tr(' (en plus des plumes)</li>')
+      + (items ? tr('<li>Nouveaux objets : ') + items + '</li>' : '') + (evs ? tr('<li>Nouveaux événements : ') + evs + '</li>' : '') + (pk ? tr('<li>Nouveau bonus permanent : ') + pk + '</li>' : '') + '</ul></div>';
+  }).join('') + tr('<p class="sub2">Au-delà de la renaissance 6, les ères ne changent plus mais chaque renaissance te rapporte toujours des plumes (+3 % chacune), avec un objectif toujours 64 fois plus grand.</p>');
   if (roadHtml !== h) { roadHtml = h; $('roadmap').innerHTML = h; }
 }
-const dur = t => { t = Number.isFinite(t) && t > 0 ? Math.floor(t) : 0; if (t > 2592000) return 'plus de 30 jours'; const h = Math.floor(t / 3600), m = Math.floor(t % 3600 / 60); return h ? h + ' h ' + String(m).padStart(2, '0') + ' min' : m ? m + ' min ' + String(t % 60).padStart(2, '0') + ' s' : t + ' s'; };
+const dur = t => { t = Number.isFinite(t) && t > 0 ? Math.floor(t) : 0; if (t > 2592000) return tr('plus de 30 jours'); const h = Math.floor(t / 3600), m = Math.floor(t % 3600 / 60); return h ? h + ' h ' + String(m).padStart(2, '0') + ' min' : m ? m + ' min ' + String(t % 60).padStart(2, '0') + ' s' : t + ' s'; };
 const STATS = [
-  ['🌱 Cette partie', [
-    ['Miettes en stock', () => fmt(S.score)],
-    ['Miettes gagnées dans cette partie', () => fmt(S.total - S.runStart)],
-    ['Objets possédés', () => fmt(nb())],
-    ['Paliers achetés', () => fmt(tiersN())]]],
-  ['⚙️ Production', [
-    ['Miettes par seconde', () => fmt(cps())],
-    ['Miettes par clic', () => fmt(clickPower())],
-    ['Multiplicateur de production', () => '×' + f2(mult())]]],
-  ['🥖 Depuis le début', [
-    ['Miettes gagnées en tout', () => fmt(S.total)],
-    ['Clics', () => fmt(S.clicks)],
-    ['Temps de jeu', () => dur(S.played)],
-    ['Plus longue absence', () => dur(S.offmax)],
-    ['Succès débloqués', () => Object.keys(S.ach).length + ' / ' + ACH.length],
-    ['Espèces de pigeons découvertes', () => bestN() + ' / ' + SP.length]]],
-  ['🪶 Renaissance', [
-    ['Renaissances', () => fmt(S.rebirths)],
-    ['Plumes dorées gagnées', () => fmt(S.feathers)],
-    ['Plumes dépensées', () => fmt(S.fspent)],
-    ['Défis réussis', () => Object.keys(S.chalDone).length + ' / ' + CHAL.length],
-    ['Étoiles', () => fmt(S.stars)],
-    ['Ascensions', () => fmt(S.asc)]]],
-  ['✨ Événements', [
-    ['Chats repoussés', () => fmt(S.chats)],
-    ['Chats qui ont mangé tes miettes', () => fmt(S.lost)],
-    ['Pigeons dorés attrapés', () => fmt(S.golds)],
-    ['Événements de renaissance attrapés', () => fmt(S.evts)],
-    ['Pères Noël attrapés', () => fmt(S.santa)]]]
+  [tr('🌱 Cette partie'), [
+    [tr('Miettes en stock'), () => fmt(S.score)],
+    [tr('Miettes gagnées dans cette partie'), () => fmt(S.total - S.runStart)],
+    [tr('Objets possédés'), () => fmt(nb())],
+    [tr('Paliers achetés'), () => fmt(tiersN())]]],
+  [tr('⚙️ Production'), [
+    [tr('Miettes par seconde'), () => fmt(cps())],
+    [tr('Miettes par clic'), () => fmt(clickPower())],
+    [tr('Multiplicateur de production'), () => '×' + f2(mult())]]],
+  [tr('🥖 Depuis le début'), [
+    [tr('Miettes gagnées en tout'), () => fmt(S.total)],
+    [tr('Clics'), () => fmt(S.clicks)],
+    [tr('Temps de jeu'), () => dur(S.played)],
+    [tr('Plus longue absence'), () => dur(S.offmax)],
+    [tr('Succès débloqués'), () => Object.keys(S.ach).length + ' / ' + ACH.length],
+    [tr('Espèces de pigeons découvertes'), () => bestN() + ' / ' + SP.length]]],
+  [tr('🪶 Renaissance'), [
+    [tr('Renaissances'), () => fmt(S.rebirths)],
+    [tr('Plumes dorées gagnées'), () => fmt(S.feathers)],
+    [tr('Plumes dépensées'), () => fmt(S.fspent)],
+    [tr('Défis réussis'), () => Object.keys(S.chalDone).length + ' / ' + CHAL.length],
+    [tr('Étoiles'), () => fmt(S.stars)],
+    [tr('Ascensions'), () => fmt(S.asc)]]],
+  [tr('✨ Événements'), [
+    [tr('Chats repoussés'), () => fmt(S.chats)],
+    [tr('Chats qui ont mangé tes miettes'), () => fmt(S.lost)],
+    [tr('Pigeons dorés attrapés'), () => fmt(S.golds)],
+    [tr('Événements de renaissance attrapés'), () => fmt(S.evts)],
+    [tr('Pères Noël attrapés'), () => fmt(S.santa)]]]
 ];
 const statCells = [];
 function buildStats() {
@@ -1443,7 +1475,7 @@ function buildTiers() {
     b.innerHTML = '<span class="ic">' + u.ic + '</span><span><b></b><small></small></span><span class="cost"></span>';
     b.addEventListener('click', () => {
       const t = S.tiers[u.id] || 0, c = tierCost(u, t);
-      if (S.chal !== 'paliers' && t < 4 && (S.owned[u.id] || 0) >= NEED[t] && S.score >= c) { S.score -= c; S.tiers[u.id] = t + 1; blip(420, .12, 'square', .04); render(); save(); fx(b, 'Palier ×2 !'); }
+      if (S.chal !== 'paliers' && t < 4 && (S.owned[u.id] || 0) >= NEED[t] && S.score >= c) { S.score -= c; S.tiers[u.id] = t + 1; blip(420, .12, 'square', .04); render(); save(); fx(b, tr('Palier ×2 !')); }
     });
     $('tiers').appendChild(b);
   });
@@ -1453,9 +1485,9 @@ function updTiers() {
     const b = $('tier-' + u.id), t = S.tiers[u.id] || 0, n = S.owned[u.id] || 0;
     b.hidden = (u.r || 0) > S.rebirths;
     const [nm, ds, co] = b.querySelectorAll('b, small, .cost');
-    if (t >= 4) { nm.textContent = u.name + ' · palier max'; ds.textContent = 'Production ×16. Rien de plus à optimiser.'; co.textContent = '✓'; b.disabled = true; return; }
-    nm.textContent = u.name + ' · palier ' + (t + 1) + ' (×2)';
-    ds.textContent = TDESC[t] + ' Nécessite ' + NEED[t] + ' (tu en as ' + n + ').';
+    if (t >= 4) { nm.textContent = u.name + tr(' · palier max'); ds.textContent = tr('Production ×16. Rien de plus à optimiser.'); co.textContent = '✓'; b.disabled = true; return; }
+    nm.textContent = u.name + tr(' · palier ') + (t + 1) + ' (×2)';
+    ds.textContent = TDESC[t] + tr(' Nécessite ') + NEED[t] + tr(' (tu en as ') + n + ').';
     co.textContent = fmt(tierCost(u, t));
     b.disabled = n < NEED[t] || S.score < tierCost(u, t) || S.chal === 'paliers';
   });
@@ -1487,7 +1519,7 @@ function buildPerks() {
     b.className = 'up'; b.id = 'perk-' + p.id;
     b.innerHTML = '<span class="ic">' + p.ic + '</span><span><b>' + p.n + '</b><small>' + p.d + '</small></span><span class="cost"></span>';
     b.addEventListener('click', () => {
-      if (!S.perks[p.id] && avail() >= p.c) { S.perks[p.id] = true; S.fspent += p.c; blip(500, .15, 'triangle', .05); render(); save(); fx(b, 'Bonus acheté !'); }
+      if (!S.perks[p.id] && avail() >= p.c) { S.perks[p.id] = true; S.fspent += p.c; blip(500, .15, 'triangle', .05); render(); save(); fx(b, tr('Bonus acheté !')); }
     });
     $('perks').appendChild(b);
   });
@@ -1495,17 +1527,17 @@ function buildPerks() {
 function updRena() {
   const run = S.total - S.runStart, g = rebirthGain(), need = REQ(S.rebirths), k = S.rebirths;
   $('rn-feathers').textContent = avail() + ' 🪶';
-  $('rn-info').textContent = k + ' renaissance(s) · ' + S.feathers + ' plume(s) gagnée(s) (×' + f2(plume()) + ') · production totale ×' + f2(mult()) + ' · 1 clic = ' + fmt(clickPower()) + ' miettes';
+  $('rn-info').textContent = k + tr(' renaissance(s) · ') + S.feathers + tr(' plume(s) gagnée(s) (×') + f2(plume()) + tr(') · production totale ×') + f2(mult()) + tr(' · 1 clic = ') + fmt(clickPower()) + tr(' miettes');
   $('rn-gain').textContent = g > 0
-    ? 'Renaître maintenant : +' + g + ' plume(s) dorée(s) et passage à la renaissance ' + (k + 1) + '. Tu repars de zéro.'
-    : 'Prochaine renaissance : ' + fmt(run) + ' / ' + fmt(need) + ' miettes gagnées dans cette partie.';
-  if (S.chal) $('rn-gain').textContent += ' · Défi « ' + chalName(S.chal) + ' » ' + (S.chalDone[S.chal] ? 'déjà réussi' : 'réussi à la renaissance : +2 plumes en bonus') + '.';
+    ? tr('Renaître maintenant : +') + g + tr(' plume(s) dorée(s) et passage à la renaissance ') + (k + 1) + tr('. Tu repars de zéro.')
+    : tr('Prochaine renaissance : ') + fmt(run) + ' / ' + fmt(need) + tr(' miettes gagnées dans cette partie.');
+  if (S.chal) $('rn-gain').textContent += tr(' · Défi « ') + chalName(S.chal) + tr(' » ') + (S.chalDone[S.chal] ? tr('déjà réussi') : tr('réussi à la renaissance : +2 plumes en bonus')) + '.';
   $('rebirth').disabled = g < 1;
   updAsc();
   renderRoadmap();
   CHAL.forEach(c => {
     const b = $('chal-' + c.id), on = S.chal === c.id;
-    setT(b.querySelector('.cost'), on ? (b.dataset.sure ? 'Abandonner ?' : '🎯 En cours') : S.chalNext === c.id ? '⏳ Prévu' : S.chalDone[c.id] ? '✅ Réussi' : '+2 🪶');
+    setT(b.querySelector('.cost'), on ? (b.dataset.sure ? tr('Abandonner ?') : tr('🎯 En cours')) : S.chalNext === c.id ? tr('⏳ Prévu') : S.chalDone[c.id] ? tr('✅ Réussi') : '+2 🪶');
   });
   PERKS.forEach(p => {
     const b = $('perk-' + p.id), own = S.perks[p.id], lock = p.r > S.rebirths;
@@ -1517,10 +1549,10 @@ const ascGain = () => S.rebirths >= 6 ? Math.floor(Math.sqrt(S.feathers)) : 0;
 function updAsc() {
   const g = ascGain();
   setT($('asc-big'), S.stars + ' ⭐');
-  setT($('asc-info'), 'Chaque étoile : +50 % de production et de clics, pour toujours. Bonus actuel : ×' + f2(starM()) + (S.asc ? ' · ' + S.asc + ' ascension' + (S.asc > 1 ? 's' : '') : '') + '.');
-  setT($('asc-gain'), S.rebirths < 6 ? '🔒 Disponible dès la renaissance 6 (le Multivers). Tu perdras renaissances, plumes, bonus permanents, miettes, objets et paliers ; tu garderas succès, bestiaire, skins, défis réussis et étoiles.'
-    : g < 3 ? 'Il te faut au moins 9 plumes dorées pour t\'élever (tu en as ' + S.feathers + '). Plus tu attends, plus tu gagnes d\'étoiles.'
-    : 'S\'élever maintenant : +' + g + ' ⭐ (total ' + (S.stars + g) + ' ⭐, production et clics ×' + f2(1 + 0.5 * (S.stars + g)) + '). Tu repars de la renaissance 0, sans plumes ni bonus permanents. Tu gardes succès, bestiaire, skins, défis réussis et étoiles.');
+  setT($('asc-info'), tr('Chaque étoile : +50 % de production et de clics, pour toujours. Bonus actuel : ×') + f2(starM()) + (S.asc ? ' · ' + S.asc + tr(' ascension') + (S.asc > 1 ? 's' : '') : '') + '.');
+  setT($('asc-gain'), S.rebirths < 6 ? tr('🔒 Disponible dès la renaissance 6 (le Multivers). Tu perdras renaissances, plumes, bonus permanents, miettes, objets et paliers ; tu garderas succès, bestiaire, skins, défis réussis et étoiles.')
+    : g < 3 ? tr('Il te faut au moins 9 plumes dorées pour t\'élever (tu en as ') + S.feathers + tr('). Plus tu attends, plus tu gagnes d\'étoiles.')
+    : tr('S\'élever maintenant : +') + g + tr(' ⭐ (total ') + (S.stars + g) + tr(' ⭐, production et clics ×') + f2(1 + 0.5 * (S.stars + g)) + tr('). Tu repars de la renaissance 0, sans plumes ni bonus permanents. Tu gardes succès, bestiaire, skins, défis réussis et étoiles.'));
   $('ascend').disabled = g < 3;
 }
 let ascSure = false;
@@ -1528,13 +1560,13 @@ $('ascend').addEventListener('click', () => {
   const g = ascGain();
   if (g < 3) return;
   if (!ascSure) {
-    ascSure = true; $('ascend').textContent = 'Confirmer : tout recommencer pour +' + g + ' ⭐ ?';
-    setTimeout(() => { ascSure = false; $('ascend').textContent = 'S\'élever'; }, 6000);
+    ascSure = true; $('ascend').textContent = tr('Confirmer : tout recommencer pour +') + g + tr(' ⭐ ?');
+    setTimeout(() => { ascSure = false; $('ascend').textContent = tr('S\'élever'); }, 6000);
     return;
   }
-  ascSure = false; $('ascend').textContent = 'S\'élever';
+  ascSure = false; $('ascend').textContent = tr('S\'élever');
   S.stars += g; S.asc++; S.feathers = 0; S.fspent = 0; S.perks = {}; S.rebirths = 0; S.score = 0; S.owned = {}; S.tiers = {}; S.runStart = S.total; S.chal = ''; S.chalNext = '';
-  toast('⭐ Ascension ! +' + g + ' étoile' + (g > 1 ? 's' : '') + ' · production ×' + f2(starM())); rebirthSnd(); burst(innerWidth / 2, innerHeight / 2, ['⭐', '✨', '🕊️'], 30);
+  toast(tr('⭐ Ascension ! +') + g + tr(' étoile') + (g > 1 ? 's' : '') + tr(' · production ×') + f2(starM())); rebirthSnd(); burst(innerWidth / 2, innerHeight / 2, ['⭐', '✨', '🕊️'], 30);
   save(); location.hash = '#clicker'; showView('clicker');
 });
 let rbSure = false;
@@ -1542,21 +1574,21 @@ $('rebirth').addEventListener('click', () => {
   const g = rebirthGain();
   if (g < 1) return;
   if (!rbSure) {
-    rbSure = true; $('rebirth').textContent = 'Confirmer : tout recommencer pour +' + (g + (S.chal && !S.chalDone[S.chal] ? 2 : 0)) + ' 🪶 ?';
-    setTimeout(() => { rbSure = false; $('rebirth').textContent = 'Renaître'; }, 5000);
+    rbSure = true; $('rebirth').textContent = tr('Confirmer : tout recommencer pour +') + (g + (S.chal && !S.chalDone[S.chal] ? 2 : 0)) + tr(' 🪶 ?');
+    setTimeout(() => { rbSure = false; $('rebirth').textContent = tr('Renaître'); }, 5000);
     return;
   }
-  rbSure = false; $('rebirth').textContent = 'Renaître';
+  rbSure = false; $('rebirth').textContent = tr('Renaître');
   let bonus = 0, win = '';
-  if (S.chal) { if (!S.chalDone[S.chal]) { S.chalDone[S.chal] = true; bonus = 2; } win = ' · défi « ' + chalName(S.chal) + ' » réussi' + (bonus ? ' : +2 plumes !' : ' !'); }
+  if (S.chal) { if (!S.chalDone[S.chal]) { S.chalDone[S.chal] = true; bonus = 2; } win = tr(' · défi « ') + chalName(S.chal) + tr(' » réussi') + (bonus ? tr(' : +2 plumes !') : tr(' !')); }
   S.chal = S.chalNext; S.chalNext = '';
   S.feathers += g + bonus; S.rebirths++; S.score = Math.max(S.perks.p_start ? 5000 : 0, S.perks.p_keep ? S.score * 0.1 : 0); S.owned = {}; if (!S.perks.p_tier) S.tiers = {}; S.runStart = S.total;
-  toast('Renaissance ' + S.rebirths + ' · ' + (RBN[S.rebirths - 1] || 'Au-delà') + ' ! +' + g + ' plume(s) dorée(s)' + win + (S.chal ? ' · défi en cours : ' + chalName(S.chal) : '')); rebirthSnd(); burst(innerWidth / 2, innerHeight / 2, ['🪶', '✨', '🕊️'], 26);
+  toast(tr('Renaissance ') + S.rebirths + ' · ' + (RBN[S.rebirths - 1] || tr('Au-delà')) + tr(' ! +') + g + tr(' plume(s) dorée(s)') + win + (S.chal ? tr(' · défi en cours : ') + chalName(S.chal) : '')); rebirthSnd(); burst(innerWidth / 2, innerHeight / 2, ['🪶', '✨', '🕊️'], 26);
   save(); location.hash = '#clicker'; showView('clicker');
 });
 function gold() {
   const c = document.createElement('button');
-  c.className = 'cat gold'; c.textContent = '🕊️'; c.setAttribute('aria-label', 'Attraper le pigeon doré');
+  c.className = 'cat gold'; c.textContent = '🕊️'; c.setAttribute('aria-label', tr('Attraper le pigeon doré'));
   c.style.top = (10 + Math.random() * 50) + '%';
   let done = false;
   const end = ok => {
@@ -1564,8 +1596,8 @@ function gold() {
     if (!ok) return;
     burst(rc.left + 24, rc.top + 24, ['✨', '🪙', '🕊️'], 10);
     S.golds = (S.golds || 0) + 1;
-    if (Math.random() < .65) { frenzyEnd = Date.now() + 20000; toast('Frénésie ! Production ×5 pendant 20 secondes'); }
-    else { const g = Math.max(100, cps() * 90); S.score += g; S.total += g; toast('Pigeon doré ! +' + fmt(g) + ' miettes'); }
+    if (Math.random() < .65) { frenzyEnd = Date.now() + 20000; toast(tr('Frénésie ! Production ×5 pendant 20 secondes')); }
+    else { const g = Math.max(100, cps() * 90); S.score += g; S.total += g; toast(tr('Pigeon doré ! +') + fmt(g) + tr(' miettes')); }
     chime(); render(); save();
   };
   c.addEventListener('click', () => end(true));
@@ -1576,54 +1608,54 @@ function gold() {
 function planGold() {
   setTimeout(() => { if (!document.hidden && view === 'clicker') gold(); planGold(); }, (S.perks.p_gold ? .5 : 1) * (120000 + Math.random() * 180000));
 }
-const f2 = x => x.toLocaleString('fr-FR', {maximumFractionDigits: 2});
+const f2 = x => x.toLocaleString(LOC, {maximumFractionDigits: 2});
 const setH = (id, h) => { const el = $(id); if (el._h !== h) { el._h = h; el.innerHTML = h; } };
 function renderGuide() {
   const row = a => '<tr' + (a.me ? ' class="me"' : '') + '>' + a.c.map(x => '<td>' + x + '</td>').join('') + '</tr>';
   const table = (heads, rows) => '<div class="tw"><table class="tbl"><tr>' + heads.map(h => '<th>' + h + '</th>').join('') + '</tr>' + rows.map(row).join('') + '</table></div>';
   if (view === 'g-events') {
     const ev = [
-      ['🐈', 'Chat', 'Dès le début', "Toutes les 1 min 30 à 3 min, pendant 6 s. Clique : +30 s de production. Sinon il mange 3 % de tes miettes."],
-      ['🕊️', 'Pigeon doré', 'Dès le début', "Toutes les 2 à 5 min, pendant 8 s. Clique : frénésie (production ×5 pendant 20 s) ou des miettes (90 s de production)."]
+      ['🐈', tr('Chat'), tr('Dès le début'), tr("Toutes les 1 min 30 à 3 min, pendant 6 s. Clique : +30 s de production. Sinon il mange 3 % de tes miettes.")],
+      ['🕊️', tr('Pigeon doré'), tr('Dès le début'), tr("Toutes les 2 à 5 min, pendant 8 s. Clique : frénésie (production ×5 pendant 20 s) ou des miettes (90 s de production).")]
     ].map(a => ({c: [a[0] + ' ' + a[1], '✅ ' + a[2], a[3]]}));
-    NEW_EVT.forEach(e => ev.push({c: [e.ic + ' ' + e.n, e.x ? '🎄 Mode Noël' + (S.xmas ? ' (actif)' : '') : S.rebirths >= e.r ? '✅ Débloqué' : '🔒 Renaissance ' + e.r, e.d]}));
-    setH('g-events-list', table(['Événement', 'Disponible', 'Effet'], ev)
-      + '<p>Les autres événements arrivent toutes les 2 à 4 min (un au hasard parmi ceux que tu as débloqués, les plus anciens étant deux fois plus fréquents) et durent 8 s. Les malus (🚇 🌧️) se désamorcent en un clic ; ignorés, ils ralentissent un peu ta production.</p>');
+    NEW_EVT.forEach(e => ev.push({c: [e.ic + ' ' + e.n, e.x ? tr('🎄 Mode Noël') + (S.xmas ? tr(' (actif)') : '') : S.rebirths >= e.r ? tr('✅ Débloqué') : tr('🔒 Renaissance ') + e.r, e.d]}));
+    setH('g-events-list', table([tr('Événement'), tr('Disponible'), tr('Effet')], ev)
+      + tr('<p>Les autres événements arrivent toutes les 2 à 4 min (un au hasard parmi ceux que tu as débloqués, les plus anciens étant deux fois plus fréquents) et durent 8 s. Les malus (🚇 🌧️) se désamorcent en un clic ; ignorés, ils ralentissent un peu ta production.</p>'));
   }
   if (view === 'g-multi') {
-    const on = t => Date.now() < t ? 'actif ✅' : 'inactif';
-    setH('g-multi-table', table(['Source', 'Effet', 'Maintenant'], [
-      {c: ['🪶 Plumes dorées', '+3 % de production et de clics par plume', '×' + f2(plume())]},
-      {c: ['🌍 Ère', 'Production ×1,25 à ×6 · clics ×2 à ×8', 'prod ×' + f2(ERA_P[era()]) + ' · clics ×' + fmt(ERA_C[era()])]},
-      {c: ['⬆️ Paliers', '×2 par palier sur un objet (max ×16)', tiersN() + ' palier(s)']},
-      {c: ['🏅 Succès', '+0,5 % de production par succès débloqué', '×' + f2(achB()) + ' (' + Object.keys(S.ach).length + ' succès)']},
-      {c: ['⭐ Étoiles', '+50 % de production et de clics par étoile (Ascension)', S.stars ? '×' + f2(starM()) + ' (' + S.stars + ' étoile' + (S.stars > 1 ? 's' : '') + ')' : '—']},
-      {c: ['🔱 Ères parallèles', 'Production ×2 (bonus permanent)', S.perks.p_x2 ? '×2 ✅' : '—']},
-      {c: ['🥖 Baguette XXL', 'Clics ×2 (bonus permanent)', S.perks.p_click ? '×2 ✅' : '—']},
-      {c: ['✨ Frénésie', 'Production ×5 pendant 20 s', on(frenzyEnd)]},
-      {c: ['🚚 Livraison de pain', 'Clics ×10 pendant 60 s', on(clickEnd)]},
-      {c: ['🏷️ Soldes', 'Prix −20 % pendant 60 s', on(saleEnd)]},
-      {c: ['🚇 Grève · 🌧️ Averse', "Production −25 % (30 s) ou −30 % (20 s) si tu ignores l'événement", on(slowEnd)]},
-      {me: 1, c: ['Total', 'Plumes × ère × succès × étoiles × bonus', 'production ×' + f2(mult()) + ' · 1 clic = ' + fmt(clickPower())]}
+    const on = t => Date.now() < t ? tr('actif ✅') : tr('inactif');
+    setH('g-multi-table', table([tr('Source'), tr('Effet'), tr('Maintenant')], [
+      {c: [tr('🪶 Plumes dorées'), tr('+3 % de production et de clics par plume'), '×' + f2(plume())]},
+      {c: [tr('🌍 Ère'), tr('Production ×1,25 à ×6 · clics ×2 à ×8'), tr('prod ×') + f2(ERA_P[era()]) + tr(' · clics ×') + fmt(ERA_C[era()])]},
+      {c: [tr('⬆️ Paliers'), tr('×2 par palier sur un objet (max ×16)'), tiersN() + tr(' palier(s)')]},
+      {c: [tr('🏅 Succès'), tr('+0,5 % de production par succès débloqué'), '×' + f2(achB()) + ' (' + Object.keys(S.ach).length + tr(' succès)')]},
+      {c: [tr('⭐ Étoiles'), tr('+50 % de production et de clics par étoile (Ascension)'), S.stars ? '×' + f2(starM()) + ' (' + S.stars + tr(' étoile') + (S.stars > 1 ? 's' : '') + ')' : '—']},
+      {c: [tr('🔱 Ères parallèles'), tr('Production ×2 (bonus permanent)'), S.perks.p_x2 ? '×2 ✅' : '—']},
+      {c: [tr('🥖 Baguette XXL'), tr('Clics ×2 (bonus permanent)'), S.perks.p_click ? '×2 ✅' : '—']},
+      {c: [tr('✨ Frénésie'), tr('Production ×5 pendant 20 s'), on(frenzyEnd)]},
+      {c: [tr('🚚 Livraison de pain'), tr('Clics ×10 pendant 60 s'), on(clickEnd)]},
+      {c: [tr('🏷️ Soldes'), tr('Prix −20 % pendant 60 s'), on(saleEnd)]},
+      {c: [tr('🚇 Grève · 🌧️ Averse'), tr("Production −25 % (30 s) ou −30 % (20 s) si tu ignores l'événement"), on(slowEnd)]},
+      {me: 1, c: [tr('Total'), tr('Plumes × ère × succès × étoiles × bonus'), tr('production ×') + f2(mult()) + tr(' · 1 clic = ') + fmt(clickPower())]}
     ]));
   }
   if (view === 'g-eres') {
-    setH('g-eres-table', table(['Renaissance', 'Objectif', 'Production', 'Clics', 'Débloque'], RBN.map((nm, i) => {
+    setH('g-eres-table', table([tr('Renaissance'), tr('Objectif'), tr('Production'), tr('Clics'), tr('Débloque')], RBN.map((nm, i) => {
       const k = i + 1, n = UPS.filter(u => u.r === k).length, ev = NEW_EVT.filter(e => e.r === k).map(e => e.ic).join(' '), pk = PERKS.filter(p => p.r === k).map(p => p.ic).join(' ');
       return {me: S.rebirths === i, c: [(S.rebirths >= k ? '✅ ' : S.rebirths === i ? '🎯 ' : '') + k + ' · ' + nm, fmt(REQ(i)), '×' + f2(ERA_P[k]), '×' + fmt(ERA_C[k]),
-        [n ? n + ' objet(s)' : '', ev ? 'événement ' + ev : '', pk ? 'bonus ' + pk : ''].filter(Boolean).join(' · ') || '—']};
+        [n ? n + tr(' objet(s)') : '', ev ? tr('événement ') + ev : '', pk ? tr('bonus ') + pk : ''].filter(Boolean).join(' · ') || '—']};
     })));
   }
 }
 function updExtra() {
   const fr = Date.now() < frenzyEnd;
   const now = Date.now(), left = t => Math.ceil((t - now) / 1000) + ' s';
-  setT($('frenzy'), [S.chal ? '🎯 Défi : ' + chalName(S.chal) : '', S.stars ? '⭐ Étoiles ×' + f2(starM()) : '', S.feathers || S.rebirths ? '🪶 Production ×' + f2(mult()) : '', fr ? '✨ Frénésie ×5 : ' + left(frenzyEnd) : '', now < clickEnd ? '🚚 Clics ×10 : ' + left(clickEnd) : '', now < saleEnd ? '🏷️ Soldes −20 % : ' + left(saleEnd) : '', now < slowEnd ? '🐌 Production −' + Math.round((1 - slowMul) * 100) + ' % : ' + left(slowEnd) : ''].filter(Boolean).join('  ·  '));
+  setT($('frenzy'), [S.chal ? tr('🎯 Défi : ') + chalName(S.chal) : '', S.stars ? tr('⭐ Étoiles ×') + f2(starM()) : '', S.feathers || S.rebirths ? tr('🪶 Production ×') + f2(mult()) : '', fr ? tr('✨ Frénésie ×5 : ') + left(frenzyEnd) : '', now < clickEnd ? tr('🚚 Clics ×10 : ') + left(clickEnd) : '', now < saleEnd ? tr('🏷️ Soldes −20 % : ') + left(saleEnd) : '', now < slowEnd ? tr('🐌 Production −') + Math.round((1 - slowMul) * 100) + tr(' % : ') + left(slowEnd) : ''].filter(Boolean).join('  ·  '));
   const lk = UPS.filter(u => (u.r || 0) > S.rebirths).length;
-  setT($('lock-hint'), lk ? '🔒 ' + lk + ' objet(s) à débloquer en renaissant (voir la page Renaissance).' : '');
+  setT($('lock-hint'), lk ? '🔒 ' + lk + tr(' objet(s) à débloquer en renaissant (voir la page Renaissance).') : '');
   {
     const need = REQ(S.rebirths), run = Math.max(0, S.total - S.runStart), gg = rebirthGain(), pc = Math.min(100, run / need * 100);
-    setT($('rb-t'), gg > 0 ? '🪶 Renaissance prête : +' + gg + ' plume' + (gg > 1 ? 's' : '') + ' dorée' + (gg > 1 ? 's' : '') + ' ! Touche pour y aller.' : '🪶 Renaissance ' + (S.rebirths + 1) + ' : ' + fmt(run) + ' / ' + fmt(need) + ' (' + (pc < 1 ? '<1' : Math.floor(pc)) + ' %)');
+    setT($('rb-t'), gg > 0 ? tr('🪶 Renaissance prête : +') + gg + ' ' + (gg > 1 ? tr('plumes dorées') : tr('plume dorée')) + tr(' ! Touche pour y aller.') : tr('🪶 Renaissance ') + (S.rebirths + 1) + tr(' : ') + fmt(run) + ' / ' + fmt(need) + ' (' + (pc < 1 ? '<1' : Math.floor(pc)) + tr(' %)'));
     const w = pc.toFixed(1) + '%', bi = $('rb-i'); if (bi.style.width !== w) bi.style.width = w;
     $('rb').classList.toggle('ready', gg > 0);
   }
@@ -1687,7 +1719,7 @@ $('reset').addEventListener('click', () => {
     S = Object.assign(fresh(), {vol: S.vol, bg: S.bg, fx: S.fx, eco: S.eco, mute: S.mute, xmasUser: S.xmasUser, xmasYr: S.xmasYr, buy: S.buy, vamb: S.vamb}); S.xmas = xmasEff(); syncSnd(); setXmas(); renderAch(); save(); delete b.dataset.sure; b.classList.remove('sure'); l.textContent = ' Reset';
     location.hash = '#clicker'; showView('clicker');
   } else {
-    b.dataset.sure = '1'; b.classList.add('sure'); l.textContent = ' Sûr ?';
+    b.dataset.sure = '1'; b.classList.add('sure'); l.textContent = tr(' Sûr ?');
     setTimeout(() => { delete b.dataset.sure; b.classList.remove('sure'); l.textContent = ' Reset'; }, 4000);
   }
 });
@@ -1710,10 +1742,10 @@ function showAway(g, secs, real) {
   if (secs < 120) return;
   const xm = S.xmas, e = era(), p = S.perks.p_off ? 75 : 50, cap = S.perks.p_off ? 72 : 24;
   $('aw-ic').textContent = xm ? '🎅' : ERA_ICO[e];
-  $('aw-title').textContent = xm ? 'Joyeux Noël, te revoilà !' : 'Te revoilà !';
-  $('aw-sub').textContent = 'Absent depuis ' + dur(real) + ' · ' + (xm ? 'Spécial Noël' : e ? 'Ère ' + e + ' · ' + RBN[e - 1] : 'Les rues de Paris');
+  $('aw-title').textContent = xm ? tr('Joyeux Noël, te revoilà !') : tr('Te revoilà !');
+  $('aw-sub').textContent = tr('Absent depuis ') + dur(real) + ' · ' + (xm ? tr('Spécial Noël') : e ? tr('Ère ') + e + ' · ' + RBN[e - 1] : tr('Les rues de Paris'));
   $('aw-big').textContent = '+' + fmt(g);
-  $('aw-note').textContent = 'Les pigeons travaillent à ' + p + ' % quand tu n\u2019es pas là' + (real > cap * 3600 ? ', et font la sieste au-delà de ' + cap + ' h.' : '.');
+  $('aw-note').textContent = tr('Les pigeons travaillent à ') + p + tr(' % quand tu n\u2019es pas là') + (real > cap * 3600 ? tr(', et font la sieste au-delà de ') + cap + ' h.' : '.');
   $('awaywin').hidden = false; $('aw-ok').focus();
   burst(innerWidth / 2, innerHeight / 2, xm ? ['❄️', '🎁', '⭐'] : ['🥖', '✨', '🪙'], 12);
 }
@@ -1726,7 +1758,7 @@ function applyAway() {
   if (g >= 1) {
     S.score += g; S.total += g;
     if (secs >= 120) showAway(g, secs, real);
-    else $('away').textContent = 'Pendant ton absence, les pigeons ont ramassé ' + fmt(g) + ' miettes.';
+    else $('away').textContent = tr('Pendant ton absence, les pigeons ont ramassé ') + fmt(g) + tr(' miettes.');
   }
 }
 
@@ -1746,12 +1778,12 @@ $('file').addEventListener('change', e => {
     const d = JSON.parse(t);
     if (typeof d.score !== 'number' || !d.owned) throw new Error('format');
     S = fromObj(d);
-    if (migrate()) toast("Ancienne sauvegarde convertie : nouvelle économie, partie remise à zéro (succès et plumes conservés).");
+    if (migrate()) toast(tr("Ancienne sauvegarde convertie : nouvelle économie, partie remise à zéro (succès et plumes conservés)."));
     clean(); pruneIds(); S.xmas = xmasEff(); syncSnd();
     $('away').textContent = '';
     setXmas();
     applyAway(); renderAch(); render(); save();
-  }).catch(() => { $('away').textContent = 'Fichier de sauvegarde illisible.'; });
+  }).catch(() => { $('away').textContent = tr('Fichier de sauvegarde illisible.'); });
   e.target.value = '';
 });
 
@@ -1762,10 +1794,10 @@ function updOpts() {
   updSkins();
   const pc = Math.round(S.vol * 100);
   if ($('o-vol').value != pc) $('o-vol').value = pc;
-  $('o-vol-t').textContent = pc + ' %';
+  $('o-vol-t').textContent = pc + tr(' %');
   const pa = Math.round(S.vamb * 100);
   if ($('o-amb').value != pa) $('o-amb').value = pa;
-  $('o-amb-t').textContent = pa + ' %';
+  $('o-amb-t').textContent = pa + tr(' %');
   [['o-mute', S.mute], ['o-bg', bgOn()], ['o-fx', fxOn()], ['o-eco', S.eco]].forEach(([id, on]) => $(id).setAttribute('aria-pressed', on ? 'true' : 'false'));
   $('o-bg').disabled = $('o-fx').disabled = !!S.eco;
 }
@@ -1794,19 +1826,25 @@ planCoo();
 planGold();
 planEvt();
 buildTiers(); buildPerks(); buildChals(); buildStats(); buildSkins();
+if (LANG === 'en') $('ver').textContent = $('ver').textContent.replace('Empire des Pigeons', 'Pigeon Empire');
+document.querySelectorAll('.langbtn').forEach(b => {
+  b.textContent = LANG === 'en' ? '🌐 FR' : '🌐 EN';
+  b.setAttribute('aria-label', LANG === 'en' ? 'Passer en français' : 'Switch to English'); b.title = LANG === 'en' ? 'Passer en français' : 'Switch to English';
+  b.addEventListener('click', () => { try { localStorage.setItem('empire-pigeons-v1-lang', LANG === 'en' ? 'fr' : 'en'); } catch (e) {} save(); location.reload(); });
+});
 document.querySelectorAll('#bm button').forEach(x => x.setAttribute('aria-pressed', String(+x.dataset.b === S.buy)));
 setXmas();
 addEventListener('hashchange', () => showView(location.hash.slice(1)));
 showView(location.hash.slice(1));
 setInterval(() => { if (view === 'succes') renderAch(); }, 1500);
-if (!storageOk) $('away').textContent = 'Ce navigateur ne garde pas la sauvegarde automatique : utilise « Sauvegarder dans un fichier ».';
+if (!storageOk) $('away').textContent = tr('Ce navigateur ne garde pas la sauvegarde automatique : utilise « Sauvegarder dans un fichier ».');
 if (corrupt) {
-  $('away').textContent = 'Ta sauvegarde était illisible : partie remise à zéro. Une copie du fichier abîmé est gardée dans le navigateur (clé ' + KEY + '-corrompue).';
-  toast('Sauvegarde illisible : copie de secours gardée');
+  $('away').textContent = tr('Ta sauvegarde était illisible : partie remise à zéro. Une copie du fichier abîmé est gardée dans le navigateur (clé ') + KEY + '-corrompue).';
+  toast(tr('Sauvegarde illisible : copie de secours gardée'));
 }
 if (migrated) {
-  $('away').textContent = "Nouvelle économie : ta partie a été remise à zéro (succès, plumes et bonus conservés).";
-  toast("Nouvelle économie ! Partie remise à zéro (succès et plumes conservés)");
+  $('away').textContent = tr("Nouvelle économie : ta partie a été remise à zéro (succès, plumes et bonus conservés).");
+  toast(tr("Nouvelle économie ! Partie remise à zéro (succès et plumes conservés)"));
 }
 </script>
 </body>
