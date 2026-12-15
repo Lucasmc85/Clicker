@@ -1,4 +1,4 @@
-# Empire des Pigeons (v7.0)
+# Empire des Pigeons (v7.3)
 
 Un clicker drôle : jette des baguettes, nourris des pigeons parisiens, achète une mamie, un touriste, la Tour Eiffel.
 
@@ -216,3 +216,23 @@ Les améliorations et les phrases drôles se trouvent en haut de chaque fichier 
 - **Système de traduction** : `tr('texte français')` + dictionnaire `EN` (en haut du script). Toute chaîne française affichée passe par `tr()` ; les blocs de texte de la page HTML sont traduits au chargement (`trStatic`). Pour ajouter un texte : l'écrire en français avec `tr()` et ajouter la ligne anglaise dans `EN`. En anglais, `MISS` (console : `MISS`) liste les textes sans traduction.
 - Le titre « Empire des Pigeons » devient « Pigeon Empire » en anglais. Le fichier de sauvegarde garde le même nom dans les deux langues.
 - Python et C restent en français (inchangés).
+
+## v7.1 : sauvegarde par texte (version navigateur)
+- Nouvelle carte **Sauvegarde par texte** dans Options : **📋 Copier mon code** (un texte du genre `EDP1.xxxxxxxx.…`, copié dans le presse-papiers) et **📥 Charger ce code** (colle un code dans le champ, puis confirme). Pratique pour passer sa partie d'un téléphone à un ordinateur sans fichier.
+- Le code contient une somme de contrôle : un code tronqué ou modifié est refusé avec un message clair. Espaces et retours à la ligne collés avec le code sont ignorés. Le chargement écrase la partie en cours (confirmation par double clic).
+- L'import par texte et l'import par fichier partagent maintenant la même fonction (`applyImport`), donc le même nettoyage et les mêmes protections. La langue n'est pas dans le code (elle reste celle de l'appareil).
+- Traduit en anglais. Aucun nouveau champ de sauvegarde, aucune migration. Python et C inchangés.
+
+## v7.2 : accessibilité (version navigateur)
+- Nouvelle carte **Accessibilité** dans Options :
+  - **Taille du texte** : Normal / Grand (115 %) / Très grand (130 %). Tous les textes grossissent ; la mise en page tient sur un écran de 360 px.
+  - **Mode daltonien** : palette Okabe-Ito (bleu, orange, vert, rose) à la place des palettes d'ères et de Noël, et bordures **en pointillés** pour ce qui est indisponible (objets trop chers, succès à venir) afin que la couleur ne soit pas le seul signal.
+  - **Nombres flottants** : interrupteur pour couper les « +12 » qui s'envolent à chaque clic et à chaque achat.
+- Les trois réglages sont **conservés par Reset**. Nouveaux champs de sauvegarde `fs`, `cb`, `nofl` (nettoyés au chargement). Pas de migration : les anciennes sauvegardes démarrent en texte normal, couleurs normales, nombres flottants affichés.
+- Traduit en anglais. Python et C inchangés.
+
+## v7.3 : courbe de production (version navigateur)
+- Nouveau graphique **📈 Production (dernière heure)** en haut de la page Statistiques : miettes par seconde, un échantillon par minute, avec les valeurs max / moyenne / actuelle. Les trous (jeu fermé plus de 2 min 30) restent visibles comme des coupures, et un pic (frénésie, pigeon doré) se voit.
+- **L'historique est gardé dans la sauvegarde** (champ `hist`, 70 points maximum, environ 1,4 Ko) : la courbe survit aux fermetures. Un Reset l'efface ; une renaissance ne l'efface pas (la chute de production se voit).
+- Graphique en SVG (aucune librairie), qui suit les couleurs de l'ère, de Noël et du mode daltonien. Traduit en anglais.
+- Nouveau champ de sauvegarde `hist` (nettoyé au chargement : valeurs invalides, futures ou négatives ignorées). Pas de migration. Python et C inchangés.
