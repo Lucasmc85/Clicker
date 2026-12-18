@@ -10,6 +10,11 @@ class Silencieux(http.server.SimpleHTTPRequestHandler):
     def log_message(self, *args):
         pass
 
+    def end_headers(self):
+        # Le jeu est en plusieurs fichiers : on évite qu'une ancienne version reste en cache après une mise à jour
+        self.send_header("Cache-Control", "no-cache")
+        super().end_headers()
+
 socketserver.TCPServer.allow_reuse_address = True
 try:
     serveur = socketserver.TCPServer(("127.0.0.1", PORT), Silencieux)

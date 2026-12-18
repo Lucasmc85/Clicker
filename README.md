@@ -1,4 +1,4 @@
-# Empire des Pigeons (v7.3)
+# Empire des Pigeons (v7.6)
 
 Un clicker drôle : jette des baguettes, nourris des pigeons parisiens, achète une mamie, un touriste, la Tour Eiffel.
 
@@ -7,7 +7,7 @@ Le même jeu dans plusieurs langages, un dossier par langage. La version est dan
 | Dossier | Comment lancer |
 |---|---|
 | `js-html/lancer.py` | **Recommandé** : double-clique (ou `python lancer.py`), le jeu s'ouvre sur `http://localhost:8765` et ta partie est gardée par le navigateur. Rouvre-le toujours avec ce lanceur. |
-| `js-html/index.html` | Ouvrable directement, mais le navigateur peut oublier la partie (utilise alors « Sauvegarder dans un fichier »). |
+| `js-html/index.html` | Ouvrable directement (double-clic) : il charge `style.css` et les fichiers du dossier `js/`, qui doivent rester à côté de lui. Le navigateur peut oublier la partie (utilise alors « Sauvegarder dans un fichier »). |
 | `python/pigeons.py` | `python pigeons.py` (tkinter est inclus avec Python). |
 | `c/pigeons.c` | `gcc pigeons.c -o pigeons -lm` puis `./pigeons`. |
 
@@ -236,3 +236,46 @@ Les améliorations et les phrases drôles se trouvent en haut de chaque fichier 
 - **L'historique est gardé dans la sauvegarde** (champ `hist`, 70 points maximum, environ 1,4 Ko) : la courbe survit aux fermetures. Un Reset l'efface ; une renaissance ne l'efface pas (la chute de production se voit).
 - Graphique en SVG (aucune librairie), qui suit les couleurs de l'ère, de Noël et du mode daltonien. Traduit en anglais.
 - Nouveau champ de sauvegarde `hist` (nettoyé au chargement : valeurs invalides, futures ou négatives ignorées). Pas de migration. Python et C inchangés.
+
+## v7.4 : musique générative (version navigateur)
+- Nouvelle **musique d'ambiance** générée en direct par Web Audio (aucun fichier audio) : des accords doux (nappes de sinus/triangle filtrées, avec un léger écho) qui changent toutes les 7 à 9,5 s, plus de rares notes de cloche. Chaque **ère a sa tonalité et ses accords** (do majeur à l'ère 0, puis ré lydien, mi mineur, fa, sol, la mineur, si).
+- **Désactivée par défaut.** Dans Options (carte Son) : interrupteur **Musique** et curseur **Volume de la musique** (40 % par défaut), indépendants des effets sonores et de l'ambiance (roucoulements). Le bouton muet 🔊 coupe aussi la musique. Elle s'arrête quand l'onglet est caché et reprend au retour.
+- Niveau sonore vérifié par rendu hors ligne : pic de 0,30 au volume maximum dans le pire cas (3 accords superposés), environ 0,12 au volume par défaut.
+- Nouveaux champs de sauvegarde `music` et `vmus` (conservés par Reset, nettoyés au chargement). Pas de migration : les anciennes sauvegardes démarrent musique coupée. La musique démarre après le premier clic ou la première touche (règle des navigateurs).
+- Traduit en anglais. Python et C inchangés.
+
+## v7.5 : le jeu est découpé en plusieurs fichiers (version navigateur)
+- Le gros `index.html` (230 Ko) est découpé en **`index.html`** (la page), **`style.css`** et **17 fichiers dans `js/`**. **Aucun changement de comportement** : le code est le même, ligne pour ligne, coupé aux mêmes endroits. Seules 3 petites fonctions (`xmasSeason`, `seasonKey`, `xmasEff`) ont été remontées dans `state.js`, car elles sont appelées au chargement avant l'endroit où elles étaient écrites.
+- **Ça marche toujours en ouvrant `index.html` directement** (double-clic), sans serveur et sans outil de build : ce sont des scripts classiques (`<script src>`), pas des modules ES (ceux-ci sont bloqués par les navigateurs sur `file://`). Garde le dossier `js/` et `style.css` à côté de `index.html`.
+- **L'ordre des scripts compte** (ils partagent la même portée, comme avant). Il est fixé dans `index.html`, dans cet ordre :
+
+| # | Fichier | Contenu | Taille |
+|---|---|---|---|
+| 1 | `js/i18n.js` | langue, `tr()` | 0.4 Ko |
+| 2 | `js/en.js` | dictionnaire français → anglais | 61.0 Ko |
+| 3 | `js/i18n-static.js` | traduction des textes de la page | 1.4 Ko |
+| 4 | `js/data.js` | objets, messages, skins, espèces, défis | 8.0 Ko |
+| 5 | `js/state.js` | état `S`, sauvegarde, migration, nettoyage, formules | 6.7 Ko |
+| 6 | `js/collection.js` | skins, bestiaire, pigeons de l'arène | 4.0 Ko |
+| 7 | `js/shop.js` | boutique, achat en lot, `render()` | 3.1 Ko |
+| 8 | `js/achievements.js` | succès | 10.4 Ko |
+| 9 | `js/ui.js` | navigation, thèmes, Noël, effets, bannières, toasts | 11.4 Ko |
+| 10 | `js/audio.js` | sons et musique | 5.3 Ko |
+| 11 | `js/chat-news.js` | chat, fil d'actualités | 6.2 Ko |
+| 12 | `js/events.js` | bonus, événements aléatoires | 7.0 Ko |
+| 13 | `js/prestige.js` | renaissance, défis, ascension, pigeon doré | 12.4 Ko |
+| 14 | `js/guide.js` | Guide et mise à jour des pages | 5.7 Ko |
+| 15 | `js/loop.js` | sauvegarde, courbe, clic, boucle principale, reset | 5.0 Ko |
+| 16 | `js/away-io.js` | retour hors ligne, export/import | 5.7 Ko |
+| 17 | `js/init.js` | options et démarrage |
+| 18 | `js/tutorial.js` | mini-tutoriel du premier lancement | 4.4 Ko |
+
+- **Pour ajouter du code** : l'écrire dans le fichier du thème concerné. Pour un nouveau fichier, ajouter sa balise `<script>` dans `index.html` à la bonne place. Une fonction appelée **au chargement** doit être écrite *avant* son appel (dans le même fichier ou un fichier précédent) : un `function` déclaré plus bas n'est visible dans un autre fichier qu'une fois ce fichier chargé. Les nouveaux textes suivent toujours la règle `tr()` + dictionnaire `en.js`.
+- `lancer.py` envoie maintenant l'en-tête `Cache-Control: no-cache` pour qu'une mise à jour ne soit pas masquée par d'anciens fichiers en cache.
+- Rien dans la sauvegarde, aucune migration : une partie de la v7.4 se charge telle quelle. Python et C inchangés.
+
+## v7.6 : mini-tutoriel (version navigateur)
+- **Tutoriel de 3 étapes** au premier lancement, dans une bulle en bas de l'écran avec un **halo pulsant** sur l'élément à toucher : (1) cliquer 5 fois sur la baguette et atteindre 15 miettes, (2) acheter une **Mamie du banc** (la boutique défile dans la vue si besoin), (3) découvrir le menu ☰ (améliorations, renaissance, succès, Guide). Il se termine avec « C'est parti ! », en ouvrant le menu, ou avec **Passer** à tout moment.
+- Les étapes se déduisent de l'état du jeu (rien à retenir) : fermer la page ou changer de langue en cours de route reprend au bon endroit. La bulle se cache hors de la page Clicker.
+- **Jamais pour un joueur avancé** : une partie de plus de 1 000 miettes gagnées, ou avec une renaissance, des plumes ou des étoiles, ne le voit pas (ancienne sauvegarde ou import compris). Un Reset ne le relance pas.
+- Nouveau champ de sauvegarde `tuto` (0 ou 1, nettoyé au chargement ; conservé par Reset). Pas de migration. Nouveau fichier `js/tutorial.js`, chargé en dernier. Respecte `prefers-reduced-motion` (halo sans pulsation). Traduit en anglais. Python et C inchangés.
