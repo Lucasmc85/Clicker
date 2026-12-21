@@ -1,0 +1,13 @@
+EMPIRE DES PIGEONS v7.6 - COMMENT METTRE EN LIGNE (GitHub Pages)
+
+1) Dézippe ce fichier.
+2) Sur GitHub, ouvre ton dépôt "Clicker" > "Add file" > "Upload files".
+3) Glisse le CONTENU du dossier  a-publier  (index.html et logo.svg) : ils remplacent les anciens.
+   -> Ce sont les deux seuls fichiers nécessaires pour le site. Le reste du zip n'a pas besoin d'être envoyé.
+4) "Commit changes", attends 1 à 2 minutes, puis recharge le site avec Ctrl+F5.
+
+Ta partie est enregistrée dans ton navigateur : elle n'est pas touchée par la mise en ligne.
+
+Pour jouer sur ton ordinateur sans internet : ouvre js-html/index.html (double-clic), ou lance js-html/lancer.py.
+Pour modifier le jeu : les sources sont dans js-html/. Après une modification, "python outils/assembler.py"
+recrée a-publier/index.html.
